@@ -296,8 +296,8 @@ def banner(theme: dict) -> str:
   """
 
     title = (
-        "Giovanni Palmiotto. Senior Full Stack .NET Developer & Data Engineer, Clinical AI. "
-        "15+ years delivering data solutions in healthcare. Montréal, Québec."
+        "Giovanni Palmiotto. Senior Full Stack .NET Developer & Data Engineer. "
+        "15+ years building healthcare EMR and practice management systems. Montréal, Québec."
     )
 
     return head(1000, 320, title, BANNER_MOTION, defs) + f"""  <g clip-path="url(#frame)">
@@ -324,8 +324,8 @@ def banner(theme: dict) -> str:
   <circle cx="60" cy="79" r="4" fill="{theme['teal']}"/>
   <text x="76" y="84" font-family="{MONO}" font-size="14" letter-spacing="2.6" fill="{theme['muted']}">MONTRÉAL, QUÉBEC</text>
   <text x="54" y="162" font-family="{SANS}" font-size="60" font-weight="700" letter-spacing="-1.6" fill="{theme['text']}">Giovanni Palmiotto</text>
-  <text x="56" y="211" font-family="{SANS}" font-size="20" textLength="554" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="{theme['muted']}">Senior Full Stack .NET Developer &amp; Data Engineer  <tspan fill="{theme['teal']}">•</tspan>  Clinical AI</text>
-  <text x="56" y="250" font-family="{SANS}" font-size="18" fill="{theme['muted']}"><tspan font-weight="600" fill="{theme['text']}">15+ years</tspan> delivering data solutions in healthcare</text>
+  <text x="56" y="211" font-family="{SANS}" font-size="20" textLength="437" lengthAdjust="spacingAndGlyphs" fill="{theme['muted']}">Senior Full Stack .NET Developer &amp; Data Engineer</text>
+  <text x="56" y="250" font-family="{SANS}" font-size="17" textLength="533" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="{theme['muted']}"><tspan fill="{theme['teal']}">•</tspan>  <tspan font-weight="600" fill="{theme['text']}">15+ Years</tspan> building Healthcare EMR &amp; Practice Management systems.</text>
 </svg>
 """
 

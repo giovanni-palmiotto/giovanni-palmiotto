@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
-  <img src="assets/banner-light.svg" width="100%" alt="Giovanni Palmiotto. Senior Full Stack .NET Developer &amp; Data Engineer, Clinical AI. 15+ years delivering data solutions in healthcare. Montréal, Québec.">
+  <img src="assets/banner-light.svg" width="100%" alt="Giovanni Palmiotto. Senior Full Stack .NET Developer &amp; Data Engineer. 15+ years building healthcare EMR and practice management systems. Montréal, Québec.">
 </picture>
 
 ### Featured project

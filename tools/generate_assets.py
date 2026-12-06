@@ -1,7 +1,7 @@
 """Generates the profile artwork in assets/ (a light and a dark version of each image).
 
 Run from the repository root:  python tools/generate_assets.py
-Edit the text in PROJECT, STATS or BUTTONS, or the colours in THEMES, then run it again.
+Edit the text in PROJECT or BUTTONS, or the colours in THEMES, then run it again.
 Every statement in the artwork comes from the resume. Keep it that way.
 
 Pillow and the Segoe UI fonts are used to measure text when they are present; without them widths are estimated.
@@ -101,18 +101,8 @@ PROJECT = {
     "chips": ["C#", ".NET 10", "Blazor", "EF Core", "SQL Server"],
 }
 
-STATS = [
-    ("25+", "screens"),
-    ("45+", "UI components"),
-    ("250+", "API endpoints"),
-    ("30+", "features shipped"),
-    ("15+", "AI features"),
-    ("EN/FR", "bilingual"),
-]
-
 BUTTONS = [
-    {"file": "button-linkedin", "label": "LinkedIn", "icon": "linkedin"},
-    {"file": "button-clinicflow", "label": "clinicflow-ai.dev", "icon": "heartbeat"},
+    {"file": "button-linkedin", "label": "LinkedIn"},
 ]
 
 # Nothing starts hidden: every entrance animates *from* a hidden state, so a viewer that ignores
@@ -356,59 +346,18 @@ def project_card(theme: dict) -> str:
 """
 
 
-def stats_card(theme: dict, height: float) -> str:
-    accent = theme["sky"]
-    columns = [24, 152, 280]
-    rows = [(92, 111), (154, 173)]
-    cells = []
-
-    for index, (number, label) in enumerate(STATS):
-        x = columns[index % 3]
-        number_y, label_y = rows[index // 3]
-
-        cells.append(
-            f'  <g class="rise" style="animation-delay:{0.2 + index * 0.09:.2f}s">'
-            f'<text x="{x}" y="{number_y}" font-family="{SANS}" font-size="29" font-weight="700" letter-spacing="-0.6" '
-            f'fill="url(#number)">{escape(number)}</text>'
-            f'<text x="{x + 1}" y="{label_y}" font-family="{SANS}" font-size="12" fill="{theme["muted"]}">'
-            f'{escape(label)}</text></g>'
-        )
-
-    defs = (
-        f'<linearGradient id="number" x1="0" y1="0" x2="1" y2="1">'
-        f'<stop offset="0" stop-color="{theme["teal"]}"/><stop offset="1" stop-color="{theme["sky"]}"/></linearGradient>'
-    )
-
-    title = "ClinicFlow-AI by the numbers: " + ", ".join(f"{number} {label}" for number, label in STATS) + "."
-
-    return head(410, height + 6, title, MOTION, defs) + f"""  {card_frame(theme, accent, height, 2.7)}
-  <circle cx="28" cy="35" r="3" fill="{theme['teal']}"/>
-  <text x="40" y="39" font-family="{MONO}" font-size="11" letter-spacing="2.2" fill="{theme['faint']}">CLINICFLOW-AI BY THE NUMBERS</text>
-  <path d="M138.5 62V{height - 22}M266.5 62V{height - 22}" stroke="{theme['border']}"/>
-{chr(10).join(cells)}
-</svg>
-"""
-
-
 def button(theme: dict, item: dict) -> str:
-    # Both buttons share one width. The pill sits 2px inside the picture so its edge is never cut off.
+    # Buttons share one width. The pill sits 2px inside the picture so its edge is never cut off.
     label_width = max(text_width(other["label"], 14, "semibold") for other in BUTTONS)
     pill = round(50 + label_width + 40)
     width, height = pill + 4, 44
     arrow = width - 28
 
-    if item["icon"] == "linkedin":
-        icon = (
-            '<rect x="17" y="12" width="20" height="20" rx="4.5" fill="#0a66c2"/>'
-            f'<text x="27" y="27" text-anchor="middle" font-family="{SANS}" font-size="13" font-weight="700" '
-            'fill="#fff">in</text>'
-        )
-    else:
-        icon = (
-            f'<g transform="translate(17 12)" fill="none" stroke="{theme["teal"]}" stroke-width="1.8" '
-            f'stroke-linecap="round" stroke-linejoin="round"><path d="{ICONS["heartbeat"]}" stroke-opacity="0.35"/>'
-            f'<path class="beat" pathLength="1" d="{ICONS["heartbeat"]}"/></g>'
-        )
+    icon = (
+        '<rect x="17" y="12" width="20" height="20" rx="4.5" fill="#0a66c2"/>'
+        f'<text x="27" y="27" text-anchor="middle" font-family="{SANS}" font-size="13" font-weight="700" '
+        'fill="#fff">in</text>'
+    )
 
     return head(width, height, item["label"], MOTION) + f"""  <rect x="2.5" y="2.5" width="{pill - 1}" height="39" rx="19.5" fill="{theme['card']}" stroke="{theme['border']}"/>
   {icon}
@@ -429,15 +378,12 @@ def main() -> None:
     for name, theme in THEMES.items():
         write(f"banner-{name}.svg", banner(theme))
 
-        project = project_card(theme)
-        project_height = float(project.split('viewBox="0 0 410 ')[1].split('"')[0]) - 6
-        write(f"project-clinicflow-{name}.svg", project)
-        write(f"project-clinicflow-stats-{name}.svg", stats_card(theme, project_height))
+        write(f"project-clinicflow-{name}.svg", project_card(theme))
 
         for item in BUTTONS:
             write(f"{item['file']}-{name}.svg", button(theme, item))
 
-        count += 3 + len(BUTTONS)
+        count += 2 + len(BUTTONS)
 
     print(f"Wrote {count} files to {ASSETS}")
 

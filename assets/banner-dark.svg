@@ -43,6 +43,7 @@
   </g>
   <rect x="0.5" y="0.5" width="999" height="319" rx="20" fill="none" stroke="#1f2b3f"/>
 
+  <g transform="translate(24 0)">
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
     <path class="line" pathLength="1" d="M640 196H694L706 182L718 196H738L752 112L768 244L782 196H814V172H846V144H878V112H910V86H944" stroke="url(#accent)" stroke-width="8" opacity="0.55" filter="url(#blur)"/>
     <path class="line" pathLength="1" d="M640 196H694L706 182L718 196H738L752 112L768 244L782 196H814V172H846V144H878V112H910V86H944" stroke="url(#accent)" stroke-width="3"/>
@@ -53,6 +54,7 @@
     <circle class="ping" cx="944" cy="86" r="9" fill="none" stroke="#60a5fa" stroke-width="1.5"/>
     <circle cx="944" cy="86" r="11" fill="#60a5fa" fill-opacity="0.18"/>
     <circle cx="944" cy="86" r="5" fill="#60a5fa"/>
+  </g>
   </g>
 
   <circle cx="60" cy="95" r="4" fill="#2dd4bf"/>

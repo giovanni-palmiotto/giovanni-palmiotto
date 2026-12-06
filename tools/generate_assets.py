@@ -361,6 +361,7 @@ def banner(theme: dict) -> str:
   </g>
   <rect x="0.5" y="0.5" width="999" height="319" rx="20" fill="none" stroke="{theme['border']}"/>
 
+  <g transform="translate(24 0)">
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
     <path class="line" pathLength="1" d="{line}" stroke="url(#accent)" stroke-width="8" opacity="{theme['glow_opacity']}" filter="url(#blur)"/>
     <path class="line" pathLength="1" d="{line}" stroke="url(#accent)" stroke-width="3"/>
@@ -371,6 +372,7 @@ def banner(theme: dict) -> str:
     <circle class="ping" cx="944" cy="86" r="9" fill="none" stroke="{theme['sky']}" stroke-width="1.5"/>
     <circle cx="944" cy="86" r="11" fill="{theme['sky']}" fill-opacity="0.18"/>
     <circle cx="944" cy="86" r="5" fill="{theme['sky']}"/>
+  </g>
   </g>
 
   <circle cx="60" cy="95" r="4" fill="{theme['teal']}"/>

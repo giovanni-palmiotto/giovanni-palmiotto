@@ -373,13 +373,10 @@ def banner(theme: dict) -> str:
     <circle cx="944" cy="86" r="5" fill="{theme['sky']}"/>
   </g>
 
-  <circle cx="60" cy="79" r="4" fill="{theme['teal']}"/>
-  <text x="76" y="84" font-family="{MONO}" font-size="14" letter-spacing="2.6" fill="{theme['muted']}">MONTRÉAL, QUÉBEC</text>
-  <text x="54" y="162" font-family="{SANS}" font-size="60" font-weight="700" letter-spacing="-1.6" fill="{theme['text']}">Giovanni Palmiotto</text>
-  <text font-family="{SANS}" font-size="21" fill="{theme['muted']}">
-    <tspan x="56" y="210">Senior Full Stack .NET Developer &amp; Data Engineer</tspan>
-    <tspan x="56" y="241" fill="{theme['teal']}">•</tspan><tspan dx="10">Clinical AI</tspan>
-  </text>
+  <circle cx="60" cy="95" r="4" fill="{theme['teal']}"/>
+  <text x="76" y="100" font-family="{MONO}" font-size="14" letter-spacing="2.6" fill="{theme['muted']}">MONTRÉAL, QUÉBEC</text>
+  <text x="54" y="178" font-family="{SANS}" font-size="60" font-weight="700" letter-spacing="-1.6" fill="{theme['text']}">Giovanni Palmiotto</text>
+  <text x="56" y="227" font-family="{SANS}" font-size="20" textLength="554" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="{theme['muted']}">Senior Full Stack .NET Developer &amp; Data Engineer  <tspan fill="{theme['teal']}">•</tspan>  Clinical AI</text>
 </svg>
 """
 

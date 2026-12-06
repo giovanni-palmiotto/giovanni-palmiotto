@@ -55,11 +55,8 @@
     <circle cx="944" cy="86" r="5" fill="#60a5fa"/>
   </g>
 
-  <circle cx="60" cy="79" r="4" fill="#2dd4bf"/>
-  <text x="76" y="84" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" letter-spacing="2.6" fill="#9fb0c7">MONTRÉAL, QUÉBEC</text>
-  <text x="54" y="162" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="60" font-weight="700" letter-spacing="-1.6" fill="#e9eff8">Giovanni Palmiotto</text>
-  <text font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="21" fill="#9fb0c7">
-    <tspan x="56" y="210">Senior Full Stack .NET Developer &amp; Data Engineer</tspan>
-    <tspan x="56" y="241" fill="#2dd4bf">•</tspan><tspan dx="10">Clinical AI</tspan>
-  </text>
+  <circle cx="60" cy="95" r="4" fill="#2dd4bf"/>
+  <text x="76" y="100" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" letter-spacing="2.6" fill="#9fb0c7">MONTRÉAL, QUÉBEC</text>
+  <text x="54" y="178" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="60" font-weight="700" letter-spacing="-1.6" fill="#e9eff8">Giovanni Palmiotto</text>
+  <text x="56" y="227" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="20" textLength="554" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="#9fb0c7">Senior Full Stack .NET Developer &amp; Data Engineer  <tspan fill="#2dd4bf">•</tspan>  Clinical AI</text>
 </svg>

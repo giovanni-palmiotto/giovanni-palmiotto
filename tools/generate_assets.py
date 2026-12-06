@@ -1,7 +1,7 @@
 """Generates the profile artwork in assets/ (a light and a dark version of each image).
 
 Run from the repository root:  python tools/generate_assets.py
-Edit the text in PROJECT, STATS, TOOLBOX or BUTTONS, or the colours in THEMES, then run it again.
+Edit the text in PROJECT, STATS or BUTTONS, or the colours in THEMES, then run it again.
 Every statement in the artwork comes from the resume. Keep it that way.
 
 Pillow and the Segoe UI fonts are used to measure text when they are present; without them widths are estimated.
@@ -108,63 +108,6 @@ STATS = [
     ("30+", "features shipped"),
     ("15+", "AI features"),
     ("EN/FR", "bilingual"),
-]
-
-TOOLBOX = [
-    {
-        "file": "tools-build",
-        "accent": "sky",
-        "icon": "code",
-        "title": "Build",
-        "kind": "Languages and frameworks",
-        "chips": ["C#", ".NET", "ASP.NET Core", "Blazor", "EF Core", "LINQ", "T-SQL", "PowerShell",
-                  "REST API design", "COM Interop"],
-    },
-    {
-        "file": "tools-data",
-        "accent": "violet",
-        "icon": "database",
-        "title": "Data",
-        "kind": "Platforms, integration and BI",
-        "chips": ["SQL Server", "SSIS", "Data warehousing", "ETL / ELT", "Data modeling", "Data migration",
-                  "Tableau", "Crystal Reports"],
-    },
-    {
-        "file": "tools-ai",
-        "accent": "rose",
-        "icon": "sparkle",
-        "title": "AI",
-        "kind": "Applied artificial intelligence",
-        "chips": ["LLM integration", "Clinical decision support", "AI clinical documentation",
-                  "Medical imaging AI", "Speech recognition", "Claude", "Gemini", "Azure ML"],
-    },
-    {
-        "file": "tools-cloud",
-        "accent": "cyan",
-        "icon": "cloud",
-        "title": "Cloud",
-        "kind": "Cloud, identity and hosting",
-        "chips": ["Azure Functions", "Azure DevOps", "Microsoft Entra ID", "OAuth 2.0", "IIS",
-                  "Windows Services", "Windows Server", "PCI DSS"],
-    },
-    {
-        "file": "tools-healthcare",
-        "accent": "teal",
-        "icon": "cross",
-        "title": "Healthcare",
-        "kind": "Domain expertise",
-        "chips": ["EMR", "Practice management", "Health data integration", "RAMQ billing",
-                  "Claims management", "DICOM", "Health data privacy"],
-    },
-    {
-        "file": "tools-workbench",
-        "accent": "amber",
-        "icon": "terminal",
-        "title": "Workbench",
-        "kind": "Development tools",
-        "chips": ["Visual Studio", "VS Code", "Git", "GitHub", "xUnit", "SSMS", "Redgate SQL Toolbelt",
-                  "Syncfusion", "DevExpress", "Telerik"],
-    },
 ]
 
 BUTTONS = [
@@ -352,7 +295,10 @@ def banner(theme: dict) -> str:
     <filter id="soft" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="2.5"/></filter>
   """
 
-    title = "Giovanni Palmiotto. Senior Full Stack .NET Developer & Data Engineer, Clinical AI. Montréal, Québec."
+    title = (
+        "Giovanni Palmiotto. Senior Full Stack .NET Developer & Data Engineer, Clinical AI. "
+        "15+ years delivering data solutions in healthcare. Montréal, Québec."
+    )
 
     return head(1000, 320, title, BANNER_MOTION, defs) + f"""  <g clip-path="url(#frame)">
     <rect width="1000" height="320" fill="url(#surface)"/>
@@ -375,10 +321,11 @@ def banner(theme: dict) -> str:
   </g>
   </g>
 
-  <circle cx="60" cy="95" r="4" fill="{theme['teal']}"/>
-  <text x="76" y="100" font-family="{MONO}" font-size="14" letter-spacing="2.6" fill="{theme['muted']}">MONTRÉAL, QUÉBEC</text>
-  <text x="54" y="178" font-family="{SANS}" font-size="60" font-weight="700" letter-spacing="-1.6" fill="{theme['text']}">Giovanni Palmiotto</text>
-  <text x="56" y="227" font-family="{SANS}" font-size="20" textLength="554" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="{theme['muted']}">Senior Full Stack .NET Developer &amp; Data Engineer  <tspan fill="{theme['teal']}">•</tspan>  Clinical AI</text>
+  <circle cx="60" cy="79" r="4" fill="{theme['teal']}"/>
+  <text x="76" y="84" font-family="{MONO}" font-size="14" letter-spacing="2.6" fill="{theme['muted']}">MONTRÉAL, QUÉBEC</text>
+  <text x="54" y="162" font-family="{SANS}" font-size="60" font-weight="700" letter-spacing="-1.6" fill="{theme['text']}">Giovanni Palmiotto</text>
+  <text x="56" y="211" font-family="{SANS}" font-size="20" textLength="554" lengthAdjust="spacingAndGlyphs" xml:space="preserve" fill="{theme['muted']}">Senior Full Stack .NET Developer &amp; Data Engineer  <tspan fill="{theme['teal']}">•</tspan>  Clinical AI</text>
+  <text x="56" y="250" font-family="{SANS}" font-size="18" fill="{theme['muted']}"><tspan font-weight="600" fill="{theme['text']}">15+ years</tspan> delivering data solutions in healthcare</text>
 </svg>
 """
 
@@ -443,24 +390,6 @@ def stats_card(theme: dict, height: float) -> str:
 """
 
 
-def toolbox_chips(theme: dict, item: dict) -> tuple:
-    return chips(theme, theme[item["accent"]], item["chips"], 76.5)
-
-
-def toolbox_card(theme: dict, item: dict, index: int, height: float) -> str:
-    accent = theme[item["accent"]]
-    chip_markup, _ = toolbox_chips(theme, item)
-    title = f"{item['title']}, {item['kind'].lower()}: {', '.join(item['chips'])}."
-
-    return head(410, height + 6, title, MOTION) + f"""  {card_frame(theme, accent, height, index * 0.9)}
-  {icon_tile(theme, accent, item['icon'], delay=index * 0.6)}
-  {card_heading(theme, item['title'], item['kind'])}
-  <text x="386" y="38" text-anchor="end" font-family="{MONO}" font-size="11" letter-spacing="1" fill="{theme['faint']}">{index + 1:02d}</text>
-{chip_markup}
-</svg>
-"""
-
-
 def button(theme: dict, item: dict) -> str:
     # Both buttons share one width. The pill sits 2px inside the picture so its edge is never cut off.
     label_width = max(text_width(other["label"], 14, "semibold") for other in BUTTONS)
@@ -505,15 +434,10 @@ def main() -> None:
         write(f"project-clinicflow-{name}.svg", project)
         write(f"project-clinicflow-stats-{name}.svg", stats_card(theme, project_height))
 
-        toolbox_height = max(toolbox_chips(theme, item)[1] for item in TOOLBOX) + 23.5
-
-        for index, item in enumerate(TOOLBOX):
-            write(f"{item['file']}-{name}.svg", toolbox_card(theme, item, index, toolbox_height))
-
         for item in BUTTONS:
             write(f"{item['file']}-{name}.svg", button(theme, item))
 
-        count += 3 + len(TOOLBOX) + len(BUTTONS)
+        count += 3 + len(BUTTONS)
 
     print(f"Wrote {count} files to {ASSETS}")
 

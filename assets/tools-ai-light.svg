@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 198.0" width="410" height="198.0" role="img" aria-labelledby="title">
+  <title id="title">AI, applied artificial intelligence: LLM integration, Clinical decision support, AI clinical documentation, Medical imaging AI, Speech recognition, Claude, Gemini, Azure ML.</title>
+  <defs></defs>
+  <style>
+    .rise { animation: rise .6s cubic-bezier(.2, .7, .2, 1) both; }
+    .breathe { animation: breathe 3.6s ease-in-out infinite; }
+    .sheen { stroke-dasharray: .18 2; stroke-dashoffset: -.04; animation: sheen 5.5s cubic-bezier(.6, 0, .4, 1) infinite; }
+    .beat { stroke-dasharray: .35 2; animation: beat 2.4s linear infinite; }
+    .nudge { animation: nudge 2.6s ease-in-out infinite; }
+    @keyframes rise { from { opacity: 0; transform: translateY(7px); } }
+    @keyframes breathe { 50% { fill-opacity: .3; } }
+    @keyframes sheen { from { stroke-dashoffset: .18; } to { stroke-dashoffset: -1; } }
+    @keyframes beat { from { stroke-dashoffset: .35; } to { stroke-dashoffset: -1; } }
+    @keyframes nudge { 50% { transform: translate(1.5px, -1.5px); } }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; }
+      .beat { stroke-dasharray: none; }
+    }
+  </style>
+  <rect x="0.5" y="0.5" width="409" height="191.0" rx="14" fill="#f8fafc" stroke="#d5deea"/>
+  <path class="sheen" style="animation-delay:-1.8s" d="M16 0.75H394" pathLength="1" fill="none" stroke="#db2777" stroke-width="1.5" stroke-linecap="round"/>
+  <rect class="breathe" style="animation-delay:-1.2s" x="24" y="22" width="36" height="36" rx="10" fill="#db2777" fill-opacity="0.12"/>
+  <g transform="translate(32 30)" fill="none" stroke="#db2777" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 2.5l1.7 4.6 4.6 1.7-4.6 1.7-1.7 4.6-1.7-4.6-4.6-1.7 4.6-1.7zM15.3 12.2l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8z"/></g>
+  <text x="72" y="38" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#0f1b2d">AI</text>
+  <text x="72" y="55" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12" fill="#64748b">Applied artificial intelligence</text>
+  <text x="386" y="38" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" letter-spacing="1" fill="#64748b">03</text>
+  <g class="rise" style="animation-delay:0.15s"><rect x="24.50" y="76.5" width="154.50" height="26" rx="13.0" fill="#db2777" fill-opacity="0.07" stroke="#db2777" stroke-opacity="0.38"/><text x="101.75" y="93.8" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12" textLength="83.4" lengthAdjust="spacingAndGlyphs" fill="#1e293b">LLM integration</text></g>
+  <g class="rise" style="animation-delay:0.20s"><rect x="186.00" y="76.5" width="199.50" height="26" rx="13.0" fill="#db2777" fill-opacity="0.07" stroke="#db2777" stroke-opacity="0.38"/><text x="285.75" y="93.8" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12" textLength="128.4" lengthAdjust="spacingAndGlyphs" fill="#1e293b">Clinical decision support</text></g>
+  <g class="rise" style="animation-delay:0.25s"><rect x="24.50" y="109.5" width="192.69" height="26" rx="13.0" fill="#db2777" fill-opacity="0.07" stroke="#db2777" stroke-opacity="0.38"/><text x="120.84" y="126.8" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12" textLength="133.6" lengthAdjust="spacingAndGlyphs" fill="#1e293b">AI clinical documentation</text></g>
+  <g class="rise" style="animation-delay:0.30s"><rect x="224.19" y="109.5" width="161.31" height="26" rx="13.0" fill="#db2777" fill-opacity="0.07" stroke="#db2777" stroke-opacity="0.38"/><text x="304.84" y="126.8" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12" textLength="102.2" lengthAdjust="spacingAndGlyphs" fill="#1e293b">Medical imaging AI</text></g>
+  <g class="rise" style="animation-delay:0.35s"><rect x="24.50" y="142.5" width="130.37" height="26" rx="13.0" fill="#db2777" fill-opacity="0.07" stroke="#db2777" stroke-opacity="0.38"/><text x="89.69" y="159.8" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12" textLength="101.7" lengthAdjust="spacingAndGlyphs" fill="#1e293b">Speech recognition</text></g>
+  <g class="rise" style="animation-delay:0.40s"><rect x="161.87" y="142.5" width="65.13" height="26" rx="13.0" fill="#db2777" fill-opacity="0.07" stroke="#db2777" stroke-opacity="0.38"/><text x="194.44" y="159.8" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12" textLength="36.5" lengthAdjust="spacingAndGlyphs" fill="#1e293b">Claude</text></g>
+  <g class="rise" style="animation-delay:0.45s"><rect x="234.00" y="142.5" width="66.00" height="26" rx="13.0" fill="#db2777" fill-opacity="0.07" stroke="#db2777" stroke-opacity="0.38"/><text x="267.00" y="159.8" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12" textLength="37.4" lengthAdjust="spacingAndGlyphs" fill="#1e293b">Gemini</text></g>
+  <g class="rise" style="animation-delay:0.50s"><rect x="307.00" y="142.5" width="78.50" height="26" rx="13.0" fill="#db2777" fill-opacity="0.07" stroke="#db2777" stroke-opacity="0.38"/><text x="346.25" y="159.8" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12" textLength="49.9" lengthAdjust="spacingAndGlyphs" fill="#1e293b">Azure ML</text></g>
+</svg>

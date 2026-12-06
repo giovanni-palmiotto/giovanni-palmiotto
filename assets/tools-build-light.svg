@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 198.0" width="410" height="198.0" role="img" aria-labelledby="title">
+  <title id="title">Build, languages and frameworks: C#, .NET, ASP.NET Core, Blazor, EF Core, LINQ, T-SQL, PowerShell, REST API design, COM Interop.</title>
+  <defs></defs>
+  <style>
+    .rise { animation: rise .6s cubic-bezier(.2, .7, .2, 1) both; }
+    .breathe { animation: breathe 3.6s ease-in-out infinite; }
+    .sheen { stroke-dasharray: .18 2; stroke-dashoffset: -.04; animation: sheen 5.5s cubic-bezier(.6, 0, .4, 1) infinite; }
+    .beat { stroke-dasharray: .35 2; animation: beat 2.4s linear infinite; }
+    .nudge { animation: nudge 2.6s ease-in-out infinite; }
+    @keyframes rise { from { opacity: 0; transform: translateY(7px); } }
+    @keyframes breathe { 50% { fill-opacity: .3; } }
+    @keyframes sheen { from { stroke-dashoffset: .18; } to { stroke-dashoffset: -1; } }
+    @keyframes beat { from { stroke-dashoffset: .35; } to { stroke-dashoffset: -1; } }
+    @keyframes nudge { 50% { transform: translate(1.5px, -1.5px); } }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; }
+      .beat { stroke-dasharray: none; }
+    }
+  </style>
+  <rect x="0.5" y="0.5" width="409" height="191.0" rx="14" fill="#f8fafc" stroke="#d5deea"/>
+  <path class="sheen" style="animation-delay:-0.0s" d="M16 0.75H394" pathLength="1" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
+  <rect class="breathe" style="animation-delay:-0.0s" x="24" y="22" width="36" height="36" rx="10" fill="#2563eb" fill-opacity="0.12"/>
+  <g transform="translate(32 30)" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5.5L2.5 10L7 14.5M13 5.5L17.5 10L13 14.5M11.4 3.5L8.6 16.5"/></g>
+  <text x="72" y="38" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#0f1b2d">Build</text>
+  <text x="72" y="55" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12" fill="#64748b">Languages and frameworks</text>
+  <text x="386" y="38" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" letter-spacing="1" fill="#64748b">01</text>
+  <g class="rise" style="animation-delay:0.15s"><rect x="24.50" y="76.5" width="63.57" height="26" rx="13.0" fill="#2563eb" fill-opacity="0.07" stroke="#2563eb" stroke-opacity="0.38"/><text x="56.29" y="93.8" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12" textLength="14.5" lengthAdjust="spacingAndGlyphs" fill="#1e293b">C#</text></g>
+  <g class="rise" style="animation-delay:0.20s"><rect x="95.07" y="76.5" width="73.07" height="26" rx="13.0" fill="#2563eb" fill-opacity="0.07" stroke="#2563eb" stroke-opacity="0.38"/><text x="131.61" y="93.8" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12" textLength="24.0" lengthAdjust="spacingAndGlyphs" fill="#1e293b">.NET</text></g>
+  <g class="rise" style="animation-delay:0.25s"><rect x="175.14" y="76.5" width="121.91" height="26" rx="13.0" fill="#2563eb" fill-opacity="0.07" stroke="#2563eb" stroke-opacity="0.38"/><text x="236.10" y="93.8" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12" textLength="72.8" lengthAdjust="spacingAndGlyphs" fill="#1e293b">ASP.NET Core</text></g>
+  <g class="rise" style="animation-delay:0.30s"><rect x="304.05" y="76.5" width="81.45" height="26" rx="13.0" fill="#2563eb" fill-opacity="0.07" stroke="#2563eb" stroke-opacity="0.38"/><text x="344.78" y="93.8" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12" textLength="32.4" lengthAdjust="spacingAndGlyphs" fill="#1e293b">Blazor</text></g>
+  <g class="rise" style="animation-delay:0.35s"><rect x="24.50" y="109.5" width="85.81" height="26" rx="13.0" fill="#2563eb" fill-opacity="0.07" stroke="#2563eb" stroke-opacity="0.38"/><text x="67.41" y="126.8" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12" textLength="40.0" lengthAdjust="spacingAndGlyphs" fill="#1e293b">EF Core</text></g>
+  <g class="rise" style="animation-delay:0.40s"><rect x="117.31" y="109.5" width="72.69" height="26" rx="13.0" fill="#2563eb" fill-opacity="0.07" stroke="#2563eb" stroke-opacity="0.38"/><text x="153.66" y="126.8" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12" textLength="26.9" lengthAdjust="spacingAndGlyphs" fill="#1e293b">LINQ</text></g>
+  <g class="rise" style="animation-delay:0.45s"><rect x="197.00" y="109.5" width="77.81" height="26" rx="13.0" fill="#2563eb" fill-opacity="0.07" stroke="#2563eb" stroke-opacity="0.38"/><text x="235.91" y="126.8" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12" textLength="32.0" lengthAdjust="spacingAndGlyphs" fill="#1e293b">T-SQL</text></g>
+  <g class="rise" style="animation-delay:0.50s"><rect x="281.82" y="109.5" width="103.68" height="26" rx="13.0" fill="#2563eb" fill-opacity="0.07" stroke="#2563eb" stroke-opacity="0.38"/><text x="333.66" y="126.8" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12" textLength="57.9" lengthAdjust="spacingAndGlyphs" fill="#1e293b">PowerShell</text></g>
+  <g class="rise" style="animation-delay:0.55s"><rect x="24.50" y="142.5" width="185.25" height="26" rx="13.0" fill="#2563eb" fill-opacity="0.07" stroke="#2563eb" stroke-opacity="0.38"/><text x="117.13" y="159.8" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12" textLength="85.4" lengthAdjust="spacingAndGlyphs" fill="#1e293b">REST API design</text></g>
+  <g class="rise" style="animation-delay:0.60s"><rect x="216.75" y="142.5" width="168.75" height="26" rx="13.0" fill="#2563eb" fill-opacity="0.07" stroke="#2563eb" stroke-opacity="0.38"/><text x="301.13" y="159.8" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12" textLength="68.9" lengthAdjust="spacingAndGlyphs" fill="#1e293b">COM Interop</text></g>
+</svg>

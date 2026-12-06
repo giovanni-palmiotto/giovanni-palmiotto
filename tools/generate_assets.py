@@ -352,7 +352,7 @@ def banner(theme: dict) -> str:
     <filter id="soft" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="2.5"/></filter>
   """
 
-    title = "Giovanni Palmiotto. Senior Full Stack .NET Developer and Data Engineer, Clinical AI. Montréal, Québec."
+    title = "Giovanni Palmiotto. Senior Full Stack .NET Developer & Data Engineer, Clinical AI. Montréal, Québec."
 
     return head(1000, 320, title, BANNER_MOTION, defs) + f"""  <g clip-path="url(#frame)">
     <rect width="1000" height="320" fill="url(#surface)"/>
@@ -377,7 +377,7 @@ def banner(theme: dict) -> str:
   <text x="76" y="84" font-family="{MONO}" font-size="14" letter-spacing="2.6" fill="{theme['muted']}">MONTRÉAL, QUÉBEC</text>
   <text x="54" y="162" font-family="{SANS}" font-size="60" font-weight="700" letter-spacing="-1.6" fill="{theme['text']}">Giovanni Palmiotto</text>
   <text font-family="{SANS}" font-size="21" fill="{theme['muted']}">
-    <tspan x="56" y="210">Senior Full Stack .NET Developer and Data Engineer</tspan>
+    <tspan x="56" y="210">Senior Full Stack .NET Developer &amp; Data Engineer</tspan>
     <tspan x="56" y="241" fill="{theme['teal']}">•</tspan><tspan dx="10">Clinical AI</tspan>
   </text>
 </svg>

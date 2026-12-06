@@ -325,7 +325,7 @@ def banner(theme: dict) -> str:
   <text x="76" y="84" font-family="{MONO}" font-size="14" letter-spacing="2.6" fill="{theme['muted']}">MONTRÉAL, QUÉBEC</text>
   <text x="54" y="162" font-family="{SANS}" font-size="60" font-weight="700" letter-spacing="-1.6" fill="{theme['text']}">Giovanni Palmiotto</text>
   <text x="56" y="211" font-family="{SANS}" font-size="20" textLength="437" lengthAdjust="spacingAndGlyphs" fill="{theme['muted']}">Senior Full Stack .NET Developer &amp; Data Engineer</text>
-  <text x="56" y="250" font-family="{SANS}" font-size="17" textLength="517" lengthAdjust="spacingAndGlyphs" fill="{theme['muted']}"><tspan font-weight="600" fill="{theme['text']}">15+ Years</tspan> building Healthcare EMR &amp; Practice Management systems.</text>
+  <text x="56" y="239" font-family="{SANS}" font-size="17" textLength="517" lengthAdjust="spacingAndGlyphs" fill="{theme['muted']}"><tspan font-weight="600" fill="{theme['text']}">15+ Years</tspan> building Healthcare EMR &amp; Practice Management systems.</text>
 </svg>
 """
 

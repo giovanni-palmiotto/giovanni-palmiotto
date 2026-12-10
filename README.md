@@ -60,20 +60,12 @@ My focus: **C# / .NET, full stack development, data engineering, and practical A
 
 Real app screenshots, cycling through a few highlights. Select a preview to open its demo.
 
-<table>
-<tr>
-<td width="50%" valign="top">
-<strong>ClinicFlow-AI</strong> · Dashboard, scheduling &amp; imaging<br>
-<a href="https://clinicflow-ai.dev"><img src="assets/previews/clinicflow-preview.gif" width="410" alt="ClinicFlow-AI screenshot slideshow: dashboard, scheduling calendar, and imaging review."></a><br>
-<a href="https://clinicflow-ai.dev">Explore ClinicFlow →</a>
-</td>
-<td width="50%" valign="top">
-<strong>Patin Libre MTL</strong> · Sessions &amp; arenas<br>
-<a href="https://patinlibremtl.mkultradev.app"><img src="assets/previews/patinlibre-preview.gif" width="410" alt="Patin Libre MTL screenshot slideshow: free skating sessions and Montréal arena listings."></a><br>
-<a href="https://patinlibremtl.mkultradev.app">Find your next skate →</a>
-</td>
-</tr>
-</table>
+<p>
+<a href="https://clinicflow-ai.dev"><img src="assets/previews/clinicflow-preview.gif" width="400" alt="ClinicFlow-AI screenshot slideshow: dashboard, scheduling calendar, and imaging review."></a>
+<a href="https://patinlibremtl.mkultradev.app"><img src="assets/previews/patinlibre-preview.gif" width="400" alt="Patin Libre MTL screenshot slideshow: free skating sessions and Montréal arena listings."></a>
+</p>
+
+[Explore ClinicFlow →](https://clinicflow-ai.dev) · [Find your next skate →](https://patinlibremtl.mkultradev.app)
 
 <details>
 <summary>Prefer still images? Open the screenshot gallery</summary>

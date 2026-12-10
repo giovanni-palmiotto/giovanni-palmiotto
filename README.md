@@ -15,12 +15,12 @@ Software for healthcare, everyday life, creative work and the city I call home.
 </p>
 
 <p>
+  <a href="https://github.com/giovanni-palmiotto/montreal-live"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/showcase-montreal-dark.svg"><img src="assets/showcase-montreal-light.svg" width="410" alt="Montréal Live — Explore Montréal in 3D with live city data, from roadwork and BIXI to skating and outages. Private source repository."></picture></a>
   <a href="https://github.com/giovanni-palmiotto/Tether"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/showcase-tether-dark.svg"><img src="assets/showcase-tether-light.svg" width="410" alt="Tether — An ADHD-friendly space for notes, tasks, appointments and finding your next step. Private source repository."></picture></a>
-  <a href="https://nicoblocks.mkultradev.app"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/showcase-nicoblocks-dark.svg"><img src="assets/showcase-nicoblocks-light.svg" width="410" alt="NicoBlocks — A 3D construction playground with bricks, working cranes, circuits and engineering missions. Step into the building yard."></picture></a>
 </p>
 
 <p>
-  <a href="https://github.com/giovanni-palmiotto/montreal-live"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/showcase-montreal-dark.svg"><img src="assets/showcase-montreal-light.svg" width="410" alt="Montréal Live — Explore Montréal in 3D with live city data, from roadwork and BIXI to skating and outages. Private source repository."></picture></a>
+  <a href="https://nicoblocks.mkultradev.app"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/showcase-nicoblocks-dark.svg"><img src="assets/showcase-nicoblocks-light.svg" width="410" alt="NicoBlocks — A 3D construction playground with bricks, working cranes, circuits and engineering missions. Step into the building yard."></picture></a>
   <a href="https://github.com/giovanni-palmiotto/MegascansArchive"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/showcase-megascans-dark.svg"><img src="assets/showcase-megascans-light.svg" width="410" alt="Megascans Archive — Browse, download and organise Quixel assets with a native Windows download manager. Private source repository."></picture></a>
 </p>
 

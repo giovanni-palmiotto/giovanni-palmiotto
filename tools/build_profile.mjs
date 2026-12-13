@@ -1,811 +1,221 @@
-/**
- * Deterministic generator for Giovanni Palmiotto's GitHub Profile assets.
- * Renders 2x Retina transparent-corner PNG modules via headless Microsoft Edge
- * and writes adaptive dark/light SVG headers and action buttons.
- *
- * Usage: node tools/build_profile.mjs
- */
-
-import fs from 'node:fs';
+// Run npm ci and npm run build in tools/. No font services or browser required.
+import fs from 'node:fs/promises';
 import path from 'node:path';
-import os from 'node:os';
-import { execFileSync } from 'node:child_process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { create } from 'fontkit';
+import woff2 from 'wawoff2';
+import sharp from 'sharp';
+const tools = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(process.argv[2] || path.join(tools, '..'));
+const output = path.join(root,'assets','refined');
+await fs.mkdir(output,{recursive:true});
+const readFont = async name => create(Buffer.from(await woff2.decompress(
+  await fs.readFile(path.join(tools,'node_modules/@fontsource-variable/'+name+'/files/'+name+'-latin-wght-normal.woff2'))
+)));
+const sans = await readFont('inter'), mono = await readFont('jetbrains-mono');
+const fonts = new Map();
+const white='#f4f7fb', body='#c5ceda', muted='#a7b5c6', teal='#83d6c9';
+const blue='#a3c6f7', base='#111922', edge='#2b3746', sep='#2a3543';
+const widths = {desktop:846, medium:536, phone:320};
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '..');
-const ASSETS = path.join(ROOT, 'assets');
-const BG_DIR = path.join(ASSETS, 'backgrounds');
+function shape(str,size,weight,tracking) {
+  if (!fonts.has(weight)) fonts.set(weight, weight==='mono'
+    ? mono.getVariation({wght:550}) : sans.getVariation({wght:weight}));
+  const face=fonts.get(weight);
+  const {glyphs, positions}=face.layout(str);
+  const factor=size/face.unitsPerEm, gap=tracking/factor;
+  const width=(positions.reduce((total,p)=>total+p.xAdvance+gap,0)-gap)*factor;
+  return {glyphs, positions, factor, width, gap};
+}
+const measure=(str,size=14,wt=430,spacing=0)=>shape(str,size,wt,spacing).width;
+const group=(x,y,s,content)=>`<g transform="translate(${x} ${y}) scale(${s})">${content}</g>`;
+const rect=(x,y,w,h,c,r=0,stroke='none')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" stroke="${stroke}"/>`;
+const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const stroke=(d,c,t=1.7)=>`<path d="${d}" stroke="${c}" stroke-width="${t}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
+function text(str,x,y,size=14,c=body,wt=430,spacing=0,align='start'){
+  const {glyphs, positions, factor,width,gap}=shape(str,size,wt,spacing);
+  if(align==='end') x-=width;
+  if(align==='center') x-=width/2;
+  let left=0;
+  const paths=glyphs.map((g,i)=>{
+    const p=positions[i];
+    const part=`<path transform="translate(${left+p.xOffset} ${p.yOffset})" d="${g.path.toSVG()}"/>`;
+    left+=p.xAdvance+gap;
+    return part;
+  });
+  return `<g fill="${c}" transform="translate(${x} ${y}) scale(${factor} ${-factor})">${paths.join('')}</g>`;
+}
+// Deliberate line breaks keep technical terms intact and avoid dangling words.
+function lines(str,x,y,w,size=14,leading=21,c=body,wt=430,max=10) {
+  const rows=str.split('|');
+  if(rows.length>max) throw Error('Too many lines: '+str);
+  return rows.map((row,i)=>{
+    if(row.trim().split(/\s+/).length<3) throw Error('Short line: '+row);
+    const width=measure(row,size,wt);
+    if(width>w) throw Error('Line exceeds available width by '+Math.ceil(width-w)+' px: '+row);
+    return text(row,x,y+i*leading,size,c,wt);
+  }).join('');
+}
+const label=(str,x,y,c=teal,sz=11.6)=>text(str,x,y,sz,c,'mono',1);
+const paths={
+  pulse:'M0 12H5L8 6 11 19 15 3 18 12H24',
+  pin:'M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13ZM15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+  arrow:'M5 19 19 5M5 5H19V19',
+  ask:'M4 3H20Q22 3 22 5V16Q22 18 20 18H10L4 22V18Q2 18 2 16V5Q2 3 4 3ZM7 9H17M7 13H13',
+  scan:'M2 8V3H7M17 3H22V8M22 16V21H17M7 21H2V16M2 12H22M7 9Q11 3 17 9M7 15Q11 21 17 15',
+  voice:'M2 10V14M7 5V19M12 2V22M17 6V18M22 10V14',
+  review:'M12 2 21 6V12Q21 18 12 22 3 18 3 12V6ZM8 12L11 15 16 9',
+  code:'M7 6 1 12 7 18M17 6 23 12 17 18M14 3 10 21',
+  db:'M3 6a9 3.8 0 1 0 18 0 9 3.8 0 1 0-18 0V18C3 23 21 23 21 18V6M3 12C3 17 21 17 21 12',
+  clock:'M22 12A10 10 0 1 1 2 12 10 10 0 1 1 22 12M12 6V12L16 14'
+};
+const icon=(name,x,y,size=18,c=teal)=>group(x,y,size/24,stroke(paths[name],c,1.9));
+function chips(values,x,y,size=11.8){
+  return values.map(value=>{
+    const w=measure(value,size,520)+18;
+    const result=rect(x+.5,y+.5,w-1,23,'#192637',5,'#304258')+text(value,x+w/2,y+16.4,size,'#cfdaec',520,0,'center');
+    x+=w+6;
+    return result;
+  }).join('');
+}
+function gradient(id,colors,across=true){
+  return `<linearGradient id="${id}" x2="${across?1:0}" y2="${across?0:1}">`+
+    colors.map(([offset,color,alpha=1])=>`<stop offset="${offset}" stop-color="${color}" stop-opacity="${alpha}"/>`).join('')+`</linearGradient>`;
+}
+async function photo(name,x,y,w,h,saturation=.72,brightness=.9){
+  const jpeg=await sharp(path.join(root,'assets/backgrounds',name+'.jpg'))
+    .resize(w*2,h*2).modulate({saturation,brightness}).jpeg({quality:94}).toBuffer();
+  return `<image x="${x}" y="${y}" width="${w}" height="${h}" href="data:image/jpeg;base64,${jpeg.toString('base64')}"/>`;
+}
+async function save(name,w,h,content,r=12){
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w*2}" height="${h*2}" viewBox="0 0 ${w} ${h}">
+    <clipPath id="frame">${rect(0,0,w,h,'white',r)}</clipPath>
+    <g clip-path="url(#frame)">${rect(0,0,w,h,base)}${content}</g>
+    ${rect(.5,.5,w-1,h-1,'none',r-.5,edge)}</svg>`;
+  await sharp(Buffer.from(svg)).webp({quality:94,smartSubsample:true,effort:5}).toFile(path.join(output,name+'.webp'));
+}
+async function heading(mode,w) {
+  const phone=mode==='phone', wide=mode==='desktop';
+  const x=phone?19:26, h=wide?166:phone?272:246;
+  let s=gradient('tint',[[0,'#13212a'],[.58,'#101923'],[1,'#101722']])+rect(0,0,w,h,'url(#tint)');
+  s+=icon('pulse',x,phone?16:21,22)+label('HEALTHCARE SOFTWARE',x+32,phone?31:36);
+  s+=text('Giovanni Palmiotto',x-1,phone?68:79,phone?28:34,white,665,-1.15);
+  if(phone){
+    s+=text('Senior Full Stack .NET',x,95,16,blue,530,-.28);
+    s+=text('Developer & Data Engineer',x,116,16,blue,530,-.28);
+  }else s+=text('Senior Full Stack .NET Developer & Data Engineer',x,107,16.8,blue,525,-.31);
+  const y=phone?144:wide?139:136;
+  s+=icon('pin',x,y-13,15,muted)+text('Montréal, QC',x+20,y,13.2,body,460);
+  s+=dot(x+119,y-4.5,1.7,muted)+text('15+ years in healthcare',x+130,y,13.2,body,460);
+  const purpose='I apply AI to clinical documentation|and data analysis so clinicians can|devote more time to patient care.';
+  if(wide){
+    s+=rect(482,24,1,118,sep)+label('DATA AND AI FOR GOOD',511,47);
+    s+=lines(purpose,511,76,w-535,15.2,22.8);
+  }else if(phone){
+    s+=rect(x,162,w-2*x,1,sep)+label('DATA AND AI FOR GOOD',x,185);
+    s+=lines(purpose,x,209,w-2*x,14.1,20);
+  }else{
+    s+=rect(x,152,w-2*x,1,sep)+label('DATA AND AI FOR GOOD',x,177);
+    s+=lines('I apply AI to clinical documentation and data analysis so|clinicians can devote more time to patient care.',x,202,w-2*x,15.2,21);
+  }
+  await save('intro-'+mode,w,h,s);
+}
 
-const EDGE_CANDIDATES = [
-  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-  'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+const capabilities=[
+  ['ask','Ask Annalisa','Answers questions about clinic data|and cites the underlying records.','Natural language queries with|read-only access to clinic data.'],
+  ['scan','Medical imaging','Displays DICOM studies and prepares|draft reports for clinical review.','DICOM image review and|AI-assisted report drafting.'],
+  ['voice','Clinical documentation','Converts dictation into structured|SOAP notes for clinician approval.','Clinical dictation and structured|SOAP notes for clinician review.'],
+  ['review','Clinical decision support','Screens prescriptions for potential|drug interactions and allergy risks.','Screening for drug interactions|and documented allergies.']
 ];
-const BROWSER = EDGE_CANDIDATES.find((p) => fs.existsSync(p));
-if (!BROWSER) {
-  throw new Error('Could not find Microsoft Edge or Chrome executable.');
+async function flagship(mode,w){
+  const phone=mode==='phone', wide=mode==='desktop';
+  const h=wide?304:phone?578:400, side=wide?470:w, top=wide?h:phone?297:234, x=phone?19:26;
+  let s=await photo('clinicflow',0,0,side,top,.58,.95);
+  s+=gradient('shade',[[0,'#091320',.97],[.45,'#091320',.85],[1,'#091320',.39]])+rect(0,0,side,top,'url(#shade)');
+  s+=gradient('v',[[0,'#091320',.05],[.64,'#091320',.22],[1,'#091320',.96]],false)+rect(0,0,side,top,'url(#v)');
+  s+=icon('pulse',x,phone?17:22,22,blue)+label('PRACTICE MANAGEMENT  /  EMR',x+32,phone?32:37,blue,phone?10.9:11.5);
+  s+=text('ClinicFlow-AI',x-1,wide?87:phone?72:78,wide?36:31,white,665,-1.1);
+  const about=wide?
+    'I designed and developed this bilingual platform|for scheduling, charting, billing and analytics.|It includes a patient portal and 15+ AI features|for clinical documentation and decision support.':phone?
+    'This bilingual EMR platform integrates|scheduling, billing, analytics and a|patient portal. Its 15+ AI features assist|with clinical documentation and|support clinical decision-making.':
+    'This bilingual EMR platform integrates scheduling, charting, billing,|analytics and a patient portal. Its 15+ AI features assist clinicians|with documentation, imaging review and decision support.';
+  s+=lines(about,x,wide?117:phone?101:105,side-2*x,wide?15:14.1,wide?21.5:20,'#d7e0ec',440,phone?5:wide?4:3);
+  if(wide) s+=chips(['C#','.NET','Blazor','EF Core','SQL Server'],x,202);
+  if(phone) s+=text('C#   ·   .NET   ·   Blazor   ·   SQL Server',x,220,12.8,blue,540);
+  const y=top-(wide?58:52);
+  s+=rect(x,y,phone?114:143,34,'#c1daf9',7)+text(phone?'View demo':'Explore demo',x+14,y+22,phone?13:14,'#0d233d',650,-.12);
+  s+=icon('arrow',x+(phone?85:111),y+8,18,'#163252');
+  s+=text('Fictional patient records',x+(phone?128:158),y+22,phone?12.1:13.1,body,460);
+  if(wide) s+=rect(side,0,1,h,sep);
+  else s+=rect(0,top,w,1,sep);
+  capabilities.forEach(([name,title,copy,compact],i)=>{
+    const px=wide?side+25:phone?x:20+Math.floor(i/2)*260;
+    const py=wide?36+i*66:phone?top+30+i*65:top+31+i%2*73;
+    s+=icon(name,px,py-13,18,blue)+text(title,px+29,py+1,wide?14.5:phone?14.3:14,white,610,-.21);
+    s+=lines(wide?copy:compact,px+29,py+21,wide?303:phone?252:211,wide?13.6:phone?13.1:12.7,18,body,420,2);
+  });
+  await save('clinicflow-'+mode,w,h,s);
+}
+const projects=[
+  ['montreal','Montréal Live','Interactive 3D map of Montréal|with live data on public transit,|roadwork and power outages.','TypeScript  ·  three.js  ·  GIS'],
+  ['patinlibre','Patin Libre MTL','Bilingual application listing free|public skating sessions across|Montréal’s municipal arenas.','C#  ·  .NET  ·  FR / EN'],
+  ['nicoblocks','NicoBlocks','3D engineering game introducing|children to mechanical systems|and electrical circuit design.','TypeScript  ·  three.js  ·  WebGL']
+];
+async function project(mode,width,[file,name,copy,tech]){
+  const small=mode==='desktop', mid=mode==='medium';
+  const w=small?274:width, h=small?244:mid?174:204;
+  const px=mid?186:19, titleY=mid?38:small?116:67;
+  const imageW=mid?174:w, imageH=mid?h:small?106:94;
+  let s=await photo(file,0,0,imageW,imageH,file==='nicoblocks'?.6:.75,file==='montreal'?1.32:.9);
+  s+=gradient('image',mid?[[0,base,.03],[.68,base,.03],[1,base,1]]:
+    [[0,base,small?.08:.32],[.4,base,small?.12:.57],[1,base,1]],mid);
+  s+=rect(0,0,imageW,imageH,'url(#image)');
+  s+=text(name,px,titleY,mid?21:19.5,white,650,-.53);
+  s+=icon('arrow',w-36,titleY-15,17,blue);
+  s+=lines(copy,px,titleY+26,w-px-16,small?13.8:14.4,small?19.8:20,body,430,3);
+  s+=rect(px,h-48,w-px-19,1,sep);
+  s+=text(tech,px,h-19,small?11.5:12.3,blue,'mono',-.09);
+  await save(`${file}-${mode}`,w,h,s,10);
+}
+async function tether(mode,w){
+  const phone=mode==='phone',mid=mode==='medium';
+  const h=phone?179:mid?150:135, x=phone?19:24, imageW=phone?w:mid?296:425;
+  let s=await photo('tether',w-imageW,0,imageW,h,.25,.67);
+  s+=gradient('shadow',[[0,base,1],[.38,base,.9],[1,base,phone?.68:mid?.53:.12]]);
+  s+=rect(w-imageW,0,imageW,h,'url(#shadow)');
+  s+=text('Tether',x,phone?42:40,21,white,650,-.54);
+  s+=rect(x+82,21,129,24,'#1c2733',12,'#334252')+icon('clock',x+91,26,14,muted);
+  s+=text('In development',x+111,37,12,body,530);
+  const copy=phone?'An application for individuals with|ADHD that combines note-taking,|task management, appointment|scheduling and reminders.':mid?
+    'An application for individuals with ADHD that|combines note-taking, task management,|appointment scheduling and reminders.':
+    'An application for individuals with ADHD that combines note-taking,|task management, appointment scheduling and reminders.';
+  s+=lines(copy,x,phone?71:67,phone?w-2*x:mid?387:539,14.4,20,body,430,phone?4:3);
+  s+=text('C#  ·  Blazor  ·  .NET MAUI',x,h-20,12.1,muted,'mono',-.05);
+  await save('tether-'+mode,w,h,s,10);
+}
+const skills=[
+  ['db','Healthcare & data','C#, .NET, SQL Server, EF Core','SSIS, ETL, data warehousing'],
+  ['pulse','Applied AI','LLM integration, clinical scribes','Decision support, medical imaging'],
+  ['code','Web, 3D & desktop','Blazor, TypeScript and three.js','WPF and .NET MAUI']
+];
+async function stack(mode,w) {
+  const wide=mode==='desktop', mid=mode==='medium',h=wide?123:mid?214:292;
+  let s='';
+  skills.forEach(([symbol,title,first,second],i)=>{
+    const x=wide?22+i*282:mid?24:20, y=wide?35:mid?40+i*67:31+i*96;
+    if(i) s+=wide?rect(x-22,20,1,h-40,sep):rect(x,y-(mid?33:29),w-2*x,1,sep);
+    s+=icon(symbol,x,y-15,19,i===1?blue:teal)+text(title,x+27,y,15,white,600,-.21);
+    const column=mid?224:x;
+    s+=text(first,column,mid?y-8:y+30,wide?13.3:13.8,body);
+    s+=text(second,column,mid?y+13:y+51,wide?13.3:13.8,body);
+  });
+  await save('stack-'+mode,w,h,s);
 }
 
-const FONT_LINKS = `
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-`;
-
-const BASE_CSS = `
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    background: transparent !important;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    overflow: hidden;
-  }
-  .mono {
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-  :root {
-    --surface: #11161F;
-    --surface-sub: #0C121B;
-    --surface-quiet: #0E131B;
-    --border: #242C38;
-    --border-subtle: rgba(255, 255, 255, 0.06);
-    --text-primary: #F8FAFC;
-    --text-secondary: #94A3B8;
-    --text-muted: #64748B;
-    --teal: #14B8A6;
-    --teal-soft: #2DD4BF;
-    --teal-bright: #5EEAD4;
-    --blue: #3B82F6;
-    --blue-soft: #60A5FA;
-    --live: #10B981;
-  }
-
-  /* Unified Cinema Low-Key Dark-Slate & Blue-Hour Color Grade */
-  .photo-graded {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    z-index: 0;
-    pointer-events: none;
-  }
-  .photo-grade-tint {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(11, 20, 34, 0.24) 0%, rgba(11, 20, 34, 0.34) 100%);
-    mix-blend-mode: multiply;
-    z-index: 0;
-    pointer-events: none;
-  }
-`;
-
-function photoUri(filename) {
-  const buf = fs.readFileSync(path.join(BG_DIR, filename));
-  return `data:image/jpeg;base64,${buf.toString('base64')}`;
+for(const [mode,w] of Object.entries(widths)){
+  await heading(mode,w);
+  await flagship(mode,w);
+  for(const data of projects) await project(mode,w,data);
+  await tether(mode,w);
+  await stack(mode,w);
 }
-
-function renderModule(tmpDir, profileDir, outName, width, height, htmlBody, extraCss = '') {
-  const htmlPath = path.join(tmpDir, `${outName}.html`);
-  const outPath = path.join(ASSETS, `${outName}.png`);
-  const doc = `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-${FONT_LINKS}
-<style>
-  html, body { width: ${width}px; height: ${height}px; }
-  ${BASE_CSS}
-  ${extraCss}
-</style>
-</head>
-<body>
-${htmlBody}
-</body>
-</html>`;
-
-  fs.writeFileSync(htmlPath, doc, 'utf8');
-  execFileSync(
-    BROWSER,
-    [
-      '--headless=new',
-      '--disable-gpu',
-      '--no-first-run',
-      '--no-default-browser-check',
-      `--user-data-dir=${profileDir}`,
-      '--force-device-scale-factor=2',
-      '--default-background-color=00000000',
-      '--hide-scrollbars',
-      '--virtual-time-budget=6000',
-      `--window-size=${width},${height}`,
-      `--screenshot=${outPath}`,
-      pathToFileURL(htmlPath).href,
-    ],
-    { stdio: 'pipe' }
-  );
-  console.log(`Rendered ${outName}.png (${width * 2}x${height * 2})`);
-}
-
-function writeSectionHeaderSvg(name, title, meta, showTealSquare = false) {
-  for (const mode of ['dark', 'light']) {
-    const titleColor = mode === 'dark' ? '#E2E8F0' : '#0F172A';
-    const metaColor = mode === 'dark' ? '#64748B' : '#475569';
-    const lineColor = mode === 'dark' ? '#21262D' : '#D8DEE4';
-    const sqColor = mode === 'dark' ? '#7FAEE9' : '#4570A8';
-    const sq = showTealSquare
-      ? `<rect x="0" y="9" width="7" height="7" rx="1.5" fill="${sqColor}"/><text x="15" y="16" fill="${titleColor}" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">${title}</text>`
-      : `<text x="0" y="16" fill="${titleColor}" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">${title}</text>`;
-
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="832" height="28" viewBox="0 0 832 28" role="img" aria-label="${title}">
-  <title>${title}</title>
-  ${sq}
-${meta ? `  <text x="832" y="16" text-anchor="end" fill="${metaColor}" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">${meta}</text>
-` : ''}  <line x1="0" y1="27" x2="832" y2="27" stroke="${lineColor}" stroke-width="1"/>
-</svg>\n`;
-    fs.writeFileSync(path.join(ASSETS, `${name}-${mode}.svg`), svg, 'utf8');
-  }
-}
-
-function writeButtonSvg(filename, width, label, bg, border, textColor, arrowColor) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="34" viewBox="0 0 ${width} 34" role="img" aria-label="${label}">
-  <title>${label}</title>
-  <rect x="0.5" y="0.5" width="${width - 1}" height="33" rx="7" fill="${bg}" stroke="${border}"/>
-  <text x="${width / 2}" y="21" text-anchor="middle" fill="${textColor}" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12.5" font-weight="600">${label} <tspan fill="${arrowColor}">↗</tspan></text>
-</svg>\n`;
-  fs.writeFileSync(path.join(ASSETS, filename), svg, 'utf8');
-}
-
-function main() {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gh-profile-'));
-  const profileDir = path.join(tmpDir, 'edge-profile');
-  fs.mkdirSync(profileDir, { recursive: true });
-
-  try {
-    // 1. Executive Header Card (832 x 187)
-    renderModule(
-      tmpDir,
-      profileDir,
-      'header-executive',
-      832,
-      187,
-      `<div class="exec-header">
-        <div class="exec-top-accent"></div>
-        <div class="exec-left">
-          <div class="exec-eyebrow mono">
-            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8.5H4.2L5.8 5.5L7.8 12.5L9.8 3.5L11.4 8.5H14.5"/></svg>
-            HEALTHCARE SOFTWARE · DATA ENGINEERING · APPLIED AI
-          </div>
-          <h1 class="exec-name">Giovanni Palmiotto</h1>
-          <div class="exec-role">Senior Full Stack .NET Developer &amp; Data Engineer</div>
-          <p class="exec-summary">
-            15+ years building healthcare systems, from practice management and EMR platforms to data warehouses and integrations. Driven by an ethos of harnessing data and AI for the greater good, applying AI where it reduces the administrative burden on clinicians and keeps every clinical decision under their control.
-          </p>
-        </div>
-        <div class="exec-right">
-          <div class="cred-row">
-            <div class="cred-label mono">EXPERIENCE</div>
-            <div class="cred-val">15+ years in healthcare software</div>
-          </div>
-          <div class="cred-row">
-            <div class="cred-label mono">ETHOS</div>
-            <div class="cred-val teal">Data and AI for the greater good</div>
-          </div>
-          <div class="cred-row">
-            <div class="cred-label mono">LOCATION</div>
-            <div class="cred-val">Montréal, QC, Canada</div>
-          </div>
-        </div>
-      </div>`,
-      `
-      .exec-header {
-        position: relative;
-        width: 832px;
-        height: 187px;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        overflow: hidden;
-        display: flex;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      }
-      .exec-top-accent {
-        position: absolute;
-        top: 0; left: 0; right: 0; height: 2px;
-        background: linear-gradient(90deg, var(--teal) 0%, var(--blue) 60%, transparent 100%);
-      }
-      .exec-left {
-        width: 65%;
-        padding: 20.5px 26px 13px 26px;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
-      }
-      .exec-eyebrow {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 10px;
-        font-weight: 600;
-        letter-spacing: 0.1em;
-        color: var(--teal-soft);
-        text-transform: uppercase;
-        margin-bottom: 6px;
-      }
-      .exec-name {
-        font-size: 27px;
-        font-weight: 700;
-        letter-spacing: -0.025em;
-        color: var(--text-primary);
-        line-height: 1.15;
-      }
-      .exec-role {
-        font-size: 13.5px;
-        font-weight: 500;
-        color: var(--blue-soft);
-        margin-top: 3px;
-      }
-      .exec-summary {
-        font-size: 12.6px;
-        line-height: 1.52;
-        color: var(--text-secondary);
-        margin-top: 9px;
-      }
-      .exec-right {
-        width: 35%;
-        background: var(--surface-sub);
-        border-left: 1px solid #202733;
-        padding: 20.5px 22px 13px;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
-      }
-      .cred-row { padding: 13.6px 0; }
-      .cred-row:first-child { padding-top: 0; }
-      .cred-row:last-child { padding-bottom: 0; }
-      .cred-row + .cred-row { border-top: 1px solid rgba(255, 255, 255, 0.055); }
-      .cred-label {
-        font-size: 9.5px;
-        letter-spacing: 0.11em;
-        color: var(--text-muted);
-        text-transform: uppercase;
-        margin-bottom: 3px;
-      }
-      .cred-val {
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--text-primary);
-      }
-      .cred-val.teal { color: #CCFBF1; }
-      `
-    );
-
-    // 2. Flagship ClinicFlow-AI Card (832 x 252), in the app's own colors: blue primary, violet for AI
-    renderModule(
-      tmpDir,
-      profileDir,
-      'card-clinicflow',
-      832,
-      252,
-      `<article class="flagship-card">
-        <img class="photo-graded" style="filter: contrast(1.06) saturate(0.84) brightness(0.76); object-position: center center;" src="${photoUri('clinicflow.jpg')}" alt="">
-        <div class="photo-grade-tint"></div>
-        <div class="flagship-scrim"></div>
-        <div class="flagship-left">
-          <div>
-            <div class="flagship-top">
-              <div class="flagship-cat-wrap">
-                <div class="flagship-icon-box">
-                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8.5H4.3L6 5.2L8 12.8L10 3.2L11.6 8.5H14.5"/></svg>
-                </div>
-                <span class="flagship-cat mono">PRACTICE MANAGEMENT · EMR · APPLIED AI</span>
-              </div>
-              <span class="badge-live"><span class="dot-live"></span>Live demo</span>
-            </div>
-            <h2 class="flagship-title">ClinicFlow-AI</h2>
-            <p class="flagship-desc">
-              Bilingual practice management and EMR platform, independently architected and developed. Spans scheduling, charting, billing, and analytics, with a patient portal and 15+ AI features that assist clinicians and remain subject to their approval.
-            </p>
-            <div class="flagship-chips mono">
-              <span class="flagship-chip">C#</span>
-              <span class="flagship-chip">.NET</span>
-              <span class="flagship-chip">Blazor</span>
-              <span class="flagship-chip">EF Core</span>
-              <span class="flagship-chip">SQL Server</span>
-              <span class="flagship-chip ai">Applied AI</span>
-            </div>
-          </div>
-          <div class="flagship-footer mono">
-            <span class="flagship-foot-note">Demonstration site, fictitious records</span>
-            <span class="flagship-dest">clinicflow-ai.dev ↗</span>
-          </div>
-        </div>
-        <div class="flagship-right">
-          <div class="cap-head">
-            <span class="cap-title mono">KEY CAPABILITIES</span>
-            <svg width="64" height="14" viewBox="0 0 64 14" fill="none">
-              <path d="M0 8H18L22 4L26 11L31 1.5L35 12.5L39 8H64" stroke="#7FAEE9" stroke-opacity="0.6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-          <div class="cap-list">
-            <div class="cap-item">
-              <div class="cap-item-title"><span class="cap-dot"></span>Ask Annalisa</div>
-              <div class="cap-item-desc">AI assistant for plain-language questions on clinic data</div>
-            </div>
-            <div class="cap-item">
-              <div class="cap-item-title"><span class="cap-dot"></span>Medical Imaging AI</div>
-              <div class="cap-item-desc">DICOM viewing, chest X-ray analysis &amp; AI-drafted reports</div>
-            </div>
-            <div class="cap-item">
-              <div class="cap-item-title"><span class="cap-dot"></span>AI Clinical Documentation</div>
-              <div class="cap-item-desc">Live dictation transcribed into structured SOAP notes</div>
-            </div>
-            <div class="cap-item">
-              <div class="cap-item-title"><span class="cap-dot"></span>Clinical Decision Support</div>
-              <div class="cap-item-desc">Drug and allergy screening with ICD-10-CA coding</div>
-            </div>
-          </div>
-        </div>
-      </article>`,
-      `
-      .flagship-card {
-        position: relative;
-        width: 832px;
-        height: 252px;
-        background: #111622;
-        border: 1px solid rgba(98, 149, 212, 0.48);
-        border-radius: 12px;
-        overflow: hidden;
-        display: flex;
-        box-shadow: inset 0 1px 0 rgba(127, 174, 233, 0.22);
-      }
-      .flagship-scrim {
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(105deg, rgba(10, 17, 26, 0.90) 0%, rgba(10, 17, 26, 0.52) 45%, rgba(10, 17, 26, 0.22) 100%);
-        z-index: 1;
-      }
-      .flagship-left {
-        position: relative;
-        z-index: 2;
-        width: 56%;
-        padding: 13.5px 24px 12px 24px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-      }
-      .flagship-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 10px;
-      }
-      .flagship-cat-wrap { display: flex; align-items: center; gap: 9px; }
-      .flagship-icon-box {
-        width: 28px; height: 28px; border-radius: 7px;
-        background: rgba(98, 149, 212, 0.16);
-        border: 1px solid rgba(127, 174, 233, 0.36);
-        display: flex; align-items: center; justify-content: center;
-        color: #7FAEE9;
-      }
-      .flagship-cat {
-        font-size: 10.5px; font-weight: 600; letter-spacing: 0.09em;
-        color: #7FAEE9; text-transform: uppercase;
-      }
-      .badge-live {
-        display: inline-flex; align-items: center; gap: 5px;
-        font-size: 10.5px; font-weight: 500; color: var(--live);
-        background: rgba(10, 17, 26, 0.72);
-        border: 1px solid rgba(16, 185, 129, 0.32);
-        padding: 2px 8px; border-radius: 99px;
-      }
-      .dot-live { width: 5px; height: 5px; border-radius: 50%; background: var(--live); }
-      .flagship-title {
-        font-size: 24px; font-weight: 700; letter-spacing: -0.025em;
-        color: var(--text-primary); line-height: 1.15;
-      }
-      .flagship-desc {
-        margin-top: 7px; font-size: 12.8px; line-height: 1.52; color: #CBD5E1;
-      }
-      .flagship-chips { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
-      .flagship-chip {
-        font-size: 10.5px; color: #E2E8F0;
-        background: rgba(10, 17, 26, 0.65);
-        border: 1px solid rgba(255, 255, 255, 0.11);
-        padding: 3px 8px; border-radius: 5px;
-      }
-      .flagship-chip.ai {
-        color: #D5C2FB;
-        background: rgba(170, 141, 222, 0.14);
-        border-color: rgba(190, 165, 238, 0.32);
-      }
-      .flagship-footer {
-        margin-top: 12px; padding-top: 11px;
-        border-top: 1px solid rgba(127, 174, 233, 0.18);
-        display: flex; align-items: center; justify-content: space-between;
-      }
-      .flagship-foot-note { font-size: 10.5px; color: #94A3B8; }
-      .flagship-dest { font-size: 12px; font-weight: 600; color: #A7CAF8; }
-      .flagship-right {
-        position: relative; z-index: 2; width: 44%;
-        background: rgba(8, 13, 21, 0.66);
-        backdrop-filter: blur(4px);
-        border-left: 1px solid rgba(127, 174, 233, 0.18);
-        padding: 20px 20px 10.5px;
-        display: flex; flex-direction: column; justify-content: space-between;
-        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
-      }
-      .cap-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-      .cap-title {
-        font-size: 10px; font-weight: 600; letter-spacing: 0.12em;
-        color: #BEA5EE; text-transform: uppercase;
-      }
-      .cap-item { padding: 9.6px 0; }
-      .cap-item:first-child { padding-top: 2px; }
-      .cap-item:last-child { padding-bottom: 0; }
-      .cap-item + .cap-item { border-top: 1px solid rgba(255, 255, 255, 0.06); }
-      .cap-item-title {
-        font-size: 12px; font-weight: 600; color: var(--text-primary);
-        display: flex; align-items: center; gap: 6px;
-      }
-      .cap-dot { width: 4px; height: 4px; border-radius: 50%; background: #BEA5EE; }
-      .cap-item-desc {
-        font-size: 11.3px; line-height: 1.38; color: var(--text-secondary);
-        margin-top: 2px; padding-left: 10px;
-      }
-      `
-    );
-
-    // 3. 3-Up Live Web App Cards (269 x 224) — Uniform Cinema Color Grade!
-    const liveCards = [
-      {
-        out: 'card-montreal',
-        w: 269,
-        photo: 'montreal.jpg',
-        filter: 'contrast(1.10) saturate(0.74) brightness(0.84)',
-        pos: 'center 52%',
-        cat: 'GEOSPATIAL · 3D',
-        title: 'Montréal Live',
-        desc: 'Interactive 3D map of Montréal presenting live roadwork, public transit, BIXI, outage, and skating data.',
-        stack: 'TypeScript · three.js · GIS',
-        dest: 'montreallive.mkultradev.app',
-        icon: '<path d="M8 1.5L14 4.8V11.2L8 14.5L2 11.2V4.8L8 1.5Z"/><path d="M8 8L14 4.8M8 8V14.5M8 8L2 4.8"/>',
-      },
-      {
-        out: 'card-patinlibre',
-        w: 269,
-        photo: 'patinlibre.jpg',
-        filter: 'contrast(1.10) saturate(0.62) brightness(0.66)',
-        pos: 'center 38%',
-        cat: 'CIVIC DATA',
-        title: 'Patin Libre MTL',
-        desc: 'Bilingual web application consolidating municipal free skating schedules for indoor arenas across Montréal.',
-        stack: 'C# · .NET · FR / EN',
-        dest: 'patinlibremtl.mkultradev.app',
-        icon: '<rect x="2" y="3" width="12" height="11" rx="2"/><path d="M5 1.5V4M11 1.5V4M2 7H14"/>',
-      },
-      {
-        out: 'card-nicoblocks',
-        w: 270,
-        photo: 'nicoblocks.jpg',
-        filter: 'contrast(1.12) saturate(0.72) brightness(0.64)',
-        pos: 'center 42%',
-        cat: '3D GAME',
-        title: 'NicoBlocks',
-        desc: 'Browser-based 3D engineering game for children, featuring working cranes, circuits, and engineering challenges.',
-        stack: 'TypeScript · three.js · WebGL',
-        dest: 'nicoblocks.mkultradev.app',
-        icon: '<rect x="2.5" y="7" width="11" height="6.5" rx="1"/><path d="M5 7V4.5H7.5V7M8.5 7V4.5H11V7"/>',
-      },
-    ];
-
-    for (const c of liveCards) {
-      renderModule(
-        tmpDir,
-        profileDir,
-        c.out,
-        c.w,
-        224,
-        `<article class="card-3up">
-          <img class="photo-graded" style="filter: ${c.filter}; object-position: ${c.pos};" src="${photoUri(c.photo)}" alt="">
-          <div class="photo-grade-tint"></div>
-          <div class="card-3up-scrim"></div>
-          <div class="card-fg">
-            <div class="proj-top">
-              <div class="proj-cat-wrap">
-                <div class="proj-icon-sm">
-                  <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${c.icon}</svg>
-                </div>
-                <span class="proj-cat mono">${c.cat}</span>
-              </div>
-              <span class="badge-live"><span class="dot-live"></span>Live</span>
-            </div>
-            <h3 class="card-3up-title">${c.title}</h3>
-            <p class="card-3up-desc">${c.desc}</p>
-          </div>
-          <div class="card-3up-bottom mono card-fg">
-            <span class="card-3up-stack">${c.stack}</span>
-            <div class="card-3up-footer">
-              <span class="card-3up-dest">${c.dest} <span class="dest-arrow-blue">↗</span></span>
-            </div>
-          </div>
-        </article>`,
-        `
-        .card-3up {
-          position: relative;
-          overflow: hidden;
-          width: ${c.w}px;
-          height: 224px;
-          background: var(--surface);
-          border: 1px solid var(--border);
-          border-radius: 10px;
-          padding: 14px 16px 12px 16px;
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-        }
-        .card-3up-scrim {
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(180deg, rgba(11, 16, 24, 0.14) 0%, rgba(11, 16, 24, 0.50) 35%, rgba(11, 16, 24, 0.92) 56%, rgba(11, 16, 24, 0.98) 100%);
-          z-index: 1;
-        }
-        .card-fg { position: relative; z-index: 2; }
-        .proj-top {
-          display: flex; align-items: center; justify-content: space-between;
-          margin-bottom: 26px;
-        }
-        .proj-cat-wrap {
-          display: inline-flex; align-items: center; gap: 6px;
-          padding: 3px 8px 3px 4px; border-radius: 99px;
-          background: rgba(11, 16, 24, 0.72);
-          backdrop-filter: blur(6px);
-          border: 1px solid rgba(255, 255, 255, 0.09);
-        }
-        .proj-icon-sm {
-          width: 18px; height: 18px; border-radius: 50%;
-          background: rgba(59, 130, 246, 0.14);
-          border: 1px solid rgba(59, 130, 246, 0.28);
-          display: flex; align-items: center; justify-content: center;
-          color: var(--blue-soft);
-        }
-        .proj-cat {
-          font-size: 9px; letter-spacing: 0.07em; color: #CBD5E1;
-          text-transform: uppercase; font-weight: 500;
-        }
-        .badge-live {
-          display: inline-flex; align-items: center; gap: 5px;
-          font-size: 10.5px; font-weight: 500; color: var(--live);
-          background: rgba(11, 16, 24, 0.74);
-          backdrop-filter: blur(6px);
-          border: 1px solid rgba(16, 185, 129, 0.34);
-          padding: 2px 8px; border-radius: 99px;
-        }
-        .dot-live { width: 5px; height: 5px; border-radius: 50%; background: var(--live); }
-        .card-3up-title {
-          font-size: 16.5px; font-weight: 600; letter-spacing: -0.015em;
-          color: var(--text-primary); line-height: 1.2;
-        }
-        .card-3up-desc {
-          margin-top: 5px; font-size: 11.8px; line-height: 1.44; color: #CBD5E1;
-        }
-        .card-3up-bottom { display: flex; flex-direction: column; gap: 7px; }
-        .card-3up-stack { font-size: 10px; color: #7E8B9B; }
-        .card-3up-footer {
-          padding-top: 9px;
-          border-top: 1px solid rgba(255, 255, 255, 0.08);
-          display: flex; align-items: center; justify-content: space-between;
-        }
-        .card-3up-dest { font-size: 10.5px; font-weight: 500; color: #F1F5F9; }
-        .dest-arrow-blue { color: var(--blue-soft); }
-        `
-      );
-    }
-
-    // 4. In-Development Project Card (832 x 150)
-    const privateCards = [
-      {
-        out: 'card-tether',
-        photo: 'tether.jpg',
-        // Flip horizontally so the matte black notebook & pen sit on the RIGHT side while text sits cleanly on the left
-        imgStyle: 'filter: contrast(1.12) saturate(0.65) brightness(0.62); transform: scaleX(-1); object-position: left center;',
-        cat: 'ADHD · NOTES &amp; TASKS',
-        title: 'Tether',
-        desc: 'Note and task application designed for individuals with ADHD, capturing thoughts, appointments, reminders, and next steps.',
-        stack: 'C# · Blazor · .NET MAUI',
-        icon: '<path d="M3 4.5H13M3 8H10M3 11.5H8"/><circle cx="12.5" cy="11.5" r="1.5"/>',
-      },
-    ];
-
-    for (const c of privateCards) {
-      renderModule(
-        tmpDir,
-        profileDir,
-        c.out,
-        832,
-        150,
-        `<article class="card-private">
-          <img class="photo-graded" style="${c.imgStyle}" src="${photoUri(c.photo)}" alt="">
-          <div class="photo-grade-tint"></div>
-          <div class="card-priv-scrim"></div>
-          <div class="card-fg">
-            <div class="proj-top">
-              <div class="proj-cat-wrap">
-                <div class="proj-icon-quiet">
-                  <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${c.icon}</svg>
-                </div>
-                <span class="proj-cat mono">${c.cat}</span>
-              </div>
-              <span class="badge-private">In development</span>
-            </div>
-            <h3 class="card-priv-title">${c.title}</h3>
-            <p class="card-priv-desc">${c.desc}</p>
-          </div>
-          <div class="card-priv-footer mono card-fg">
-            <span>${c.stack}</span>
-          </div>
-        </article>`,
-        `
-        .card-private {
-          position: relative;
-          overflow: hidden;
-          width: 832px;
-          height: 150px;
-          background: var(--surface-quiet);
-          border: 1px solid #232B38;
-          border-radius: 10px;
-          padding: 13.5px 18px 12px 18px;
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-        }
-        .card-priv-scrim {
-          position: absolute;
-          inset: 0;
-          background:
-            linear-gradient(180deg, rgba(11, 15, 22, 0) 56%, rgba(11, 15, 22, 0.80) 100%),
-            linear-gradient(90deg, rgba(11, 15, 22, 0.96) 0%, rgba(11, 15, 22, 0.88) 46%, rgba(11, 15, 22, 0.22) 100%);
-          z-index: 1;
-        }
-        .card-fg { position: relative; z-index: 2; }
-        .proj-top {
-          display: flex; align-items: center; justify-content: space-between;
-          margin-bottom: 10px;
-        }
-        .proj-cat-wrap {
-          display: inline-flex; align-items: center; gap: 6px;
-          padding: 3px 8px 3px 4px; border-radius: 99px;
-          background: rgba(11, 15, 22, 0.76);
-          border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        .proj-icon-quiet {
-          width: 18px; height: 18px; border-radius: 50%;
-          background: rgba(255, 255, 255, 0.05);
-          border: 1px solid rgba(255, 255, 255, 0.08);
-          display: flex; align-items: center; justify-content: center;
-          color: var(--text-secondary);
-        }
-        .proj-cat {
-          font-size: 9px; letter-spacing: 0.07em; color: #CBD5E1;
-          text-transform: uppercase; font-weight: 500;
-        }
-        .badge-private {
-          font-size: 10px; font-weight: 500; color: #94A3B8;
-          background: rgba(11, 15, 22, 0.76);
-          border: 1px solid rgba(100, 116, 139, 0.26);
-          padding: 2px 8px; border-radius: 99px;
-        }
-        .card-priv-title {
-          font-size: 16px; font-weight: 600; letter-spacing: -0.015em;
-          color: #F1F5F9; line-height: 1.2;
-        }
-        .card-priv-desc {
-          margin-top: 5px; font-size: 12px; line-height: 1.44;
-          color: #94A3B8; max-width: 430px;
-        }
-        .card-priv-footer {
-          padding-top: 9px;
-          border-top: 1px solid rgba(255, 255, 255, 0.08);
-          display: flex; align-items: center; justify-content: space-between;
-          font-size: 10.5px; color: #94A3B8;
-        }
-        `
-      );
-    }
-
-    // 5. Core Competencies & Stack Matrix (832 x 144)
-    renderModule(
-      tmpDir,
-      profileDir,
-      'stack-matrix',
-      832,
-      144,
-      `<div class="stack-matrix">
-        <div class="stack-col">
-          <div class="stack-col-head teal mono">HEALTHCARE &amp; DATA</div>
-          <div class="stack-pills mono">
-            <span class="stack-pill">C#</span>
-            <span class="stack-pill">.NET</span>
-            <span class="stack-pill">SQL Server</span>
-            <span class="stack-pill">EF Core</span>
-            <span class="stack-pill">SSIS</span>
-            <span class="stack-pill">ETL</span>
-            <span class="stack-pill">Data Warehousing</span>
-          </div>
-          <p class="stack-note">Practice management and EMR platforms, data warehouses, and ETL integrations.</p>
-        </div>
-        <div class="stack-col">
-          <div class="stack-col-head teal mono">APPLIED AI</div>
-          <div class="stack-pills mono">
-            <span class="stack-pill">LLM Integration</span>
-            <span class="stack-pill">AI Scribe</span>
-            <span class="stack-pill">Decision Support</span>
-            <span class="stack-pill">Medical Imaging</span>
-          </div>
-          <p class="stack-note">AI applied for the greater good, assisting clinicians and subject to their approval.</p>
-        </div>
-        <div class="stack-col">
-          <div class="stack-col-head blue mono">WEB, 3D &amp; DESKTOP</div>
-          <div class="stack-pills mono">
-            <span class="stack-pill">Blazor</span>
-            <span class="stack-pill">TypeScript</span>
-            <span class="stack-pill">three.js</span>
-            <span class="stack-pill">WPF</span>
-            <span class="stack-pill">.NET MAUI</span>
-          </div>
-          <p class="stack-note">Bilingual web applications, real-time 3D visualization, and Windows desktop software.</p>
-        </div>
-      </div>`,
-      `
-      .stack-matrix {
-        width: 832px;
-        height: 144px;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      }
-      .stack-col {
-        padding: 20.5px 18px 13px;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
-      }
-      .stack-col + .stack-col { border-left: 1px solid rgba(255, 255, 255, 0.06); }
-      .stack-col-head {
-        font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
-        text-transform: uppercase; margin-bottom: 8.7px;
-      }
-      .stack-col-head.teal { color: var(--teal-soft); }
-      .stack-col-head.blue { color: var(--blue-soft); }
-      .stack-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
-      .stack-pill {
-        font-size: 10.5px; color: #E2E8F0;
-        background: rgba(255, 255, 255, 0.035);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        padding: 3px 7px; border-radius: 5px;
-      }
-      .stack-note { font-size: 11px; line-height: 1.44; color: var(--text-muted); }
-      `
-    );
-
-    // 6. Adaptive Dark/Light Section Headers & Clickable Action Button SVGs
-    writeSectionHeaderSvg('sec-flagship', 'FEATURED PROJECT', '', true);
-    writeSectionHeaderSvg('sec-projects', 'ADDITIONAL PROJECTS', '', false);
-    writeSectionHeaderSvg('sec-stack', 'CORE COMPETENCIES &amp; STACK', '', false);
-
-    writeButtonSvg('btn-linkedin.svg', 112, 'LinkedIn', '#F8FAFC', '#E2E8F0', '#0B0F17', '#0B0F17');
-    writeButtonSvg('btn-email.svg', 238, 'giovanni.palmiotto@outlook.com', '#11161F', '#2D3644', '#CBD5E1', '#60A5FA');
-
-    console.log('All profile assets generated cleanly.');
-  } finally {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  }
-}
-
-main();

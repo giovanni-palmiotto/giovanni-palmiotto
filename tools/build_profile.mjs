@@ -95,75 +95,104 @@ async function save(name,w,h,content,r=12){
   await sharp(Buffer.from(svg)).webp({quality:94,smartSubsample:true,effort:5}).toFile(path.join(output,name+'.webp'));
 }
 async function heading(mode,w) {
-  const phone=mode==='phone', wide=mode==='desktop';
-  const x=phone?19:26, h=wide?166:phone?272:246;
-  let s=gradient('tint',[[0,'#13212a'],[.58,'#101923'],[1,'#101722']])+rect(0,0,w,h,'url(#tint)');
-  s+=icon('pulse',x,phone?16:21,22)+label('HEALTHCARE SOFTWARE',x+32,phone?31:36);
-  s+=text('Giovanni Palmiotto',x-1,phone?68:79,phone?28:34,white,665,-1.15);
+  const phone=mode==='phone',wide=mode==='desktop';
+  const x=phone?19:25, h=wide?208:phone?343:252;
+  let s=gradient('tint',[[0,'#131e28'],[1,'#101722']])+rect(0,0,w,h,'url(#tint)');
+  s+=gradient('rule',[[0,'#45bfb3'],[.6,'#588aca'],[1,'#588aca',.03]])+rect(0,0,w,2,'url(#rule)');
+  s+=icon('pulse',x,phone?15:18,20);
+  s+=label(phone?'HEALTHCARE SOFTWARE · APPLIED AI':'HEALTHCARE SOFTWARE · DATA ENGINEERING · APPLIED AI',x+28,phone?29:32,teal,phone?10.3:10.9);
+  s+=text('Giovanni Palmiotto',x-1,phone?65:70,phone?28:31,white,665,-1);
   if(phone){
-    s+=text('Senior Full Stack .NET',x,95,16,blue,530,-.28);
-    s+=text('Developer & Data Engineer',x,116,16,blue,530,-.28);
-  }else s+=text('Senior Full Stack .NET Developer & Data Engineer',x,107,16.8,blue,525,-.31);
-  const y=phone?144:wide?139:136;
-  s+=icon('pin',x,y-13,15,muted)+text('Montréal, QC',x+20,y,13.2,body,460);
-  s+=dot(x+119,y-4.5,1.7,muted)+text('15+ years in healthcare',x+130,y,13.2,body,460);
-  const purpose='I apply AI to clinical documentation|and data analysis so clinicians can|devote more time to patient care.';
-  if(wide){
-    s+=rect(482,24,1,118,sep)+label('DATA AND AI FOR GOOD',511,47);
-    s+=lines(purpose,511,76,w-535,15.2,22.8);
-  }else if(phone){
-    s+=rect(x,162,w-2*x,1,sep)+label('DATA AND AI FOR GOOD',x,185);
-    s+=lines(purpose,x,209,w-2*x,14.1,20);
+    s+=text('Senior Full Stack .NET',x,91,16,blue,540,-.26);
+    s+=text('Developer & Data Engineer',x,112,16,blue,540,-.26);
+    s+=lines('15+ years building healthcare|systems, from practice management|and EMR platforms to data|warehouses and integrations.',x,141,w-2*x,13.8,19.4);
+    s+=rect(x,218,w-2*x,1,sep);
+    s+=text('Data and AI for the greater good',x,243,14.6,teal,620,-.2);
+    s+=lines('I apply AI to reduce the administrative|burden on clinicians while keeping every|clinical decision under their control.',x,266,w-2*x,13.5,18.5);
+    s+=icon('pin',x,312,15,muted)+text('Montréal, QC, Canada',x+20,325,12.9,muted,480);
   }else{
-    s+=rect(x,152,w-2*x,1,sep)+label('DATA AND AI FOR GOOD',x,177);
-    s+=lines('I apply AI to clinical documentation and data analysis so|clinicians can devote more time to patient care.',x,202,w-2*x,15.2,21);
+    s+=text('Senior Full Stack .NET Developer & Data Engineer',x,96,16,blue,535,-.25);
+    const summary='15+ years building healthcare systems, from practice management|and EMR platforms to data warehouses and integrations. I apply AI|to reduce the administrative burden on clinicians while keeping|every clinical decision under their control.';
+    s+=lines(summary,x,124,wide?491:w-2*x,14.1,20.7,body,425,4);
+    if(wide) {
+      const split=544;
+      s+=rect(split,2,w-split,h-2,'#0e1620')+rect(split,2,1,h-2,sep);
+      const facts=[['EXPERIENCE','15+ years in healthcare software'],['ETHOS','Data and AI for the greater good'],['LOCATION','Montréal, QC, Canada']];
+      facts.forEach(([title,value],i)=>{
+        const y=31+60*i;
+        if(i) s+=rect(split+24,y-22,w-split-48,1,sep);
+        s+=label(title,split+24,y,muted,10.6);
+        s+=text(value,split+24,y+21,14.1,i===1?'#b5eadf':white,580,-.18);
+      });
+    }else{
+      s+=rect(x,207,w-2*x,1,sep);
+      s+=text('Data and AI for the greater good',x,233,14.1,teal,600,-.13);
+      s+=text('Montréal, QC, Canada',w-x,233,13.6,body,470,0,'end');
+    }
   }
   await save('intro-'+mode,w,h,s);
 }
 
 const capabilities=[
-  ['ask','Ask Annalisa','Answers questions about clinic data|and cites the underlying records.','Natural language queries with|read-only access to clinic data.'],
-  ['scan','Medical imaging','Displays DICOM studies and prepares|draft reports for clinical review.','DICOM image review and|AI-assisted report drafting.'],
-  ['voice','Clinical documentation','Converts dictation into structured|SOAP notes for clinician approval.','Clinical dictation and structured|SOAP notes for clinician review.'],
-  ['review','Clinical decision support','Screens prescriptions for potential|drug interactions and allergy risks.','Screening for drug interactions|and documented allergies.']
+  ['ask','Ask Annalisa','AI assistant for plain-language|questions about clinic data.'],
+  ['scan','Medical Imaging AI','DICOM viewing, chest X-ray analysis,|and AI-drafted imaging reports.'],
+  ['voice','AI Clinical Documentation','Live dictation transcribed into|structured SOAP notes for review.'],
+  ['review','Clinical Decision Support','Drug and allergy screening|with ICD-10-CA coding support.']
 ];
 async function flagship(mode,w){
   const phone=mode==='phone', wide=mode==='desktop';
-  const h=wide?304:phone?578:400, side=wide?470:w, top=wide?h:phone?297:234, x=phone?19:26;
-  let s=await photo('clinicflow',0,0,side,top,.58,.95);
-  s+=gradient('shade',[[0,'#091320',.97],[.45,'#091320',.85],[1,'#091320',.39]])+rect(0,0,side,top,'url(#shade)');
-  s+=gradient('v',[[0,'#091320',.05],[.64,'#091320',.22],[1,'#091320',.96]],false)+rect(0,0,side,top,'url(#v)');
-  s+=icon('pulse',x,phone?17:22,22,blue)+label('PRACTICE MANAGEMENT  /  EMR',x+32,phone?32:37,blue,phone?10.9:11.5);
-  s+=text('ClinicFlow-AI',x-1,wide?87:phone?72:78,wide?36:31,white,665,-1.1);
+  const top=wide?336:phone?331:285, side=wide?470:w, h=top+(wide?0:phone?303:195), x=phone?19:25;
+  let s=await photo('clinicflow',0,0,side,top,.62,.93);
+  s+=gradient('shade',[[0,'#091320',.97],[.46,'#091320',.81],[1,'#091320',.47]])+rect(0,0,side,top,'url(#shade)');
+  s+=gradient('v',[[0,'#091320',.05],[.64,'#091320',.25],[1,'#091320',.98]],false)+rect(0,0,side,top,'url(#v)');
+  s+=icon('pulse',x,18,20,blue)+label(phone?'PRACTICE MANAGEMENT · EMR':'PRACTICE MANAGEMENT · EMR · APPLIED AI',x+29,32,blue,10.7);
+  const bx=side-x-87,by=phone?54:16;
+  s+=rect(bx,by,87,24,'#0e2929',12,'#25514b')+dot(bx+13,by+12,3.2,'#51d3ac')+text('Live demo',bx+23,by+16,11.5,'#99e5ce',560);
+  s+=text('ClinicFlow-AI',x-1,phone?76:81,phone?28:33,white,665,-1);
   const about=wide?
-    'I designed and developed this bilingual platform|for scheduling, charting, billing and analytics.|It includes a patient portal and 15+ AI features|for clinical documentation and decision support.':phone?
-    'This bilingual EMR platform integrates|scheduling, billing, analytics and a|patient portal. Its 15+ AI features assist|with clinical documentation and|support clinical decision-making.':
-    'This bilingual EMR platform integrates scheduling, charting, billing,|analytics and a patient portal. Its 15+ AI features assist clinicians|with documentation, imaging review and decision support.';
-  s+=lines(about,x,wide?117:phone?101:105,side-2*x,wide?15:14.1,wide?21.5:20,'#d7e0ec',440,phone?5:wide?4:3);
-  if(wide) s+=chips(['C#','.NET','Blazor','EF Core','SQL Server'],x,202);
-  if(phone) s+=text('C#   ·   .NET   ·   Blazor   ·   SQL Server',x,220,12.8,blue,540);
-  const y=top-(wide?58:52);
-  s+=rect(x,y,phone?114:143,34,'#c1daf9',7)+text(phone?'View demo':'Explore demo',x+14,y+22,phone?13:14,'#0d233d',650,-.12);
-  s+=icon('arrow',x+(phone?85:111),y+8,18,'#163252');
-  s+=text('Fictional patient records',x+(phone?128:158),y+22,phone?12.1:13.1,body,460);
+    'Bilingual practice management and EMR platform,|independently architected and developed. It spans|scheduling, charting, billing, and analytics, with a|patient portal and 15+ AI features that assist|clinicians and remain subject to their approval.':phone?
+    'Bilingual practice management and|EMR platform, independently|architected and developed. It spans|scheduling, charting, billing, and|analytics, with a patient portal and|15+ AI features that assist clinicians|and remain subject to their approval.':
+    'Bilingual practice management and EMR platform, independently|architected and developed. It spans scheduling, charting, billing,|and analytics, with a patient portal and 15+ AI features that assist|clinicians and remain subject to their approval.';
+  s+=lines(about,x,phone?103:wide?114:107,side-2*x,phone?14:wide?15:14.4,wide?21.9:20,'#dce3ec',435,phone?7:wide?5:4);
+  if(phone) s+=text('C#  ·  .NET  ·  Blazor  ·  EF Core  ·  SQL Server',x,254,12.1,blue,540);
+  else s+=chips(['C#','.NET','Blazor','EF Core','SQL Server','Applied AI'],x,wide?228:185,11.8);
+  s+=rect(x,top-60,side-2*x,1,'#334050');
+  if(phone){
+    s+=text('Demonstration site with fictitious records',x,top-39,12.4,body,450);
+    s+=text('clinicflow-ai.dev',x,top-15,13.2,blue,'mono')+icon('arrow',x+141,top-28,16,blue);
+  }else{
+    s+=text('Demonstration site, fictitious records',x,top-25,12.7,body,450);
+    s+=text('clinicflow-ai.dev',side-x-21,top-25,13.4,blue,'mono',0,'end')+icon('arrow',side-x-17,top-39,18,blue);
+  }
   if(wide) s+=rect(side,0,1,h,sep);
   else s+=rect(0,top,w,1,sep);
-  capabilities.forEach(([name,title,copy,compact],i)=>{
-    const px=wide?side+25:phone?x:20+Math.floor(i/2)*260;
-    const py=wide?36+i*66:phone?top+30+i*65:top+31+i%2*73;
-    s+=icon(name,px,py-13,18,blue)+text(title,px+29,py+1,wide?14.5:phone?14.3:14,white,610,-.21);
-    s+=lines(wide?copy:compact,px+29,py+21,wide?303:phone?252:211,wide?13.6:phone?13.1:12.7,18,body,420,2);
+  const kx=wide?side+24:x,ky=wide?32:top+28;
+  s+=label('KEY CAPABILITIES',kx,ky,'#b6c6e0',11.2);
+  s+=icon('pulse',w-x-25,ky-16,23,'#7799ba');
+  capabilities.forEach(([name,title,copy],i)=>{
+    const px=wide?kx:phone?x:20+Math.floor(i/2)*257;
+    const py=wide?67+i*69:phone?top+57+i*64:top+58+i%2*70;
+    const short=!wide&&!phone;
+    const description=short?[
+      'AI assistant for plain-language|questions about clinic data.',
+      'DICOM viewing, chest X-ray|analysis, and AI-drafted reports.',
+      'Live dictation transcribed into|structured SOAP notes.',
+      'Drug and allergy screening|with ICD-10-CA coding.'
+    ][i]:copy;
+    s+=icon(name,px,py-14,18,blue)+text(title,px+28,py,wide?14.6:phone?14:13.5,white,610,-.2);
+    s+=lines(description,px+28,py+20,wide?303:phone?254:211,wide?13.6:phone?13.15:12.8,18,body,420,2);
   });
   await save('clinicflow-'+mode,w,h,s);
 }
+
 const projects=[
-  ['montreal','Montréal Live','Interactive 3D map of Montréal|with live data on public transit,|roadwork and power outages.','TypeScript  ·  three.js  ·  GIS'],
-  ['patinlibre','Patin Libre MTL','Bilingual application listing free|public skating sessions across|Montréal’s municipal arenas.','C#  ·  .NET  ·  FR / EN'],
-  ['nicoblocks','NicoBlocks','3D engineering game introducing|children to mechanical systems|and electrical circuit design.','TypeScript  ·  three.js  ·  WebGL']
+  ['montreal','Montréal Live','Interactive 3D map of Montréal|with live data on roadwork,|public transit, BIXI, power|outages, and skating schedules.','TypeScript  ·  three.js  ·  GIS'],
+  ['patinlibre','Patin Libre MTL','Bilingual web application that|consolidates free skating|schedules for indoor arenas|across the city of Montréal.','C#  ·  .NET  ·  FR / EN'],
+  ['nicoblocks','NicoBlocks','Browser-based 3D engineering|game for children featuring|working cranes, circuits,|and engineering challenges.','TypeScript  ·  three.js  ·  WebGL']
 ];
 async function project(mode,width,[file,name,copy,tech]){
   const small=mode==='desktop', mid=mode==='medium';
-  const w=small?274:width, h=small?244:mid?174:204;
+  const w=small?274:width, h=small?264:mid?194:224;
   const px=mid?186:19, titleY=mid?38:small?116:67;
   const imageW=mid?174:w, imageH=mid?h:small?106:94;
   let s=await photo(file,0,0,imageW,imageH,file==='nicoblocks'?.6:.75,file==='montreal'?1.32:.9);
@@ -172,7 +201,7 @@ async function project(mode,width,[file,name,copy,tech]){
   s+=rect(0,0,imageW,imageH,'url(#image)');
   s+=text(name,px,titleY,mid?21:19.5,white,650,-.53);
   s+=icon('arrow',w-36,titleY-15,17,blue);
-  s+=lines(copy,px,titleY+26,w-px-16,small?13.8:14.4,small?19.8:20,body,430,3);
+  s+=lines(copy,px,titleY+26,w-px-16,small?13.8:14.4,small?19.8:20,body,430,4);
   s+=rect(px,h-48,w-px-19,1,sep);
   s+=text(tech,px,h-19,small?11.5:12.3,blue,'mono',-.09);
   await save(`${file}-${mode}`,w,h,s,10);
@@ -186,28 +215,31 @@ async function tether(mode,w){
   s+=text('Tether',x,phone?42:40,21,white,650,-.54);
   s+=rect(x+82,21,129,24,'#1c2733',12,'#334252')+icon('clock',x+91,26,14,muted);
   s+=text('In development',x+111,37,12,body,530);
-  const copy=phone?'An application for individuals with|ADHD that combines note-taking,|task management, appointment|scheduling and reminders.':mid?
-    'An application for individuals with ADHD that|combines note-taking, task management,|appointment scheduling and reminders.':
-    'An application for individuals with ADHD that combines note-taking,|task management, appointment scheduling and reminders.';
+  const copy=phone?'Note and task application designed|for individuals with ADHD, capturing|thoughts, appointments, reminders,|and next steps.':mid?
+    'Note and task application designed for|individuals with ADHD, capturing thoughts,|appointments, reminders, and next steps.':
+    'Note and task application designed for individuals with ADHD,|capturing thoughts, appointments, reminders, and next steps.';
   s+=lines(copy,x,phone?71:67,phone?w-2*x:mid?387:539,14.4,20,body,430,phone?4:3);
   s+=text('C#  ·  Blazor  ·  .NET MAUI',x,h-20,12.1,muted,'mono',-.05);
   await save('tether-'+mode,w,h,s,10);
 }
 const skills=[
-  ['db','Healthcare & data','C#, .NET, SQL Server, EF Core','SSIS, ETL, data warehousing'],
-  ['pulse','Applied AI','LLM integration, clinical scribes','Decision support, medical imaging'],
-  ['code','Web, 3D & desktop','Blazor, TypeScript and three.js','WPF and .NET MAUI']
+  ['db','Healthcare & data',['C#','.NET','SQL Server','EF Core'],['SSIS','ETL','Data Warehousing'],
+   'Practice management and EMR|platforms, data warehouses,|and ETL integrations.'],
+  ['pulse','Applied AI',['LLM Integration','AI Scribe'],['Decision Support','Medical Imaging'],
+   'AI assists with documentation|and image analysis. Clinicians|review and approve the results.'],
+  ['code','Web, 3D & desktop',['Blazor','TypeScript','three.js'],['WPF','.NET MAUI'],
+   'Bilingual web applications,|real-time 3D visualization, and|Windows desktop software.']
 ];
 async function stack(mode,w) {
-  const wide=mode==='desktop', mid=mode==='medium',h=wide?123:mid?214:292;
+  const wide=mode==='desktop', mid=mode==='medium',h=wide?194:mid?360:563;
   let s='';
-  skills.forEach(([symbol,title,first,second],i)=>{
-    const x=wide?22+i*282:mid?24:20, y=wide?35:mid?40+i*67:31+i*96;
-    if(i) s+=wide?rect(x-22,20,1,h-40,sep):rect(x,y-(mid?33:29),w-2*x,1,sep);
+  skills.forEach(([symbol,title,first,second,note],i)=>{
+    const x=wide?19+i*282:20, y=wide?32:mid?28+i*120:30+i*187;
+    if(i) s+=wide?rect(x-19,17,1,h-34,sep):rect(x,y-(mid?28:30),w-2*x,1,sep);
     s+=icon(symbol,x,y-15,19,i===1?blue:teal)+text(title,x+27,y,15,white,600,-.21);
-    const column=mid?224:x;
-    s+=text(first,column,mid?y-8:y+30,wide?13.3:13.8,body);
-    s+=text(second,column,mid?y+13:y+51,wide?13.3:13.8,body);
+    s+=chips(first,x,y+16,11.6);
+    s+=chips(second,x,y+46,11.6);
+    s+=lines(note,mid?286:x,mid?y+16:y+99,mid?238:wide?244:277,wide?13.2:13.6,18.5,body,430,3);
   });
   await save('stack-'+mode,w,h,s);
 }

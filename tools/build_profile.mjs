@@ -15,8 +15,13 @@ const readFont = async name => create(Buffer.from(await woff2.decompress(
 const sans = await readFont('inter'), mono = await readFont('jetbrains-mono');
 const fonts = new Map();
 const white='#f4f7fb', body='#c5ceda', muted='#a7b5c6', teal='#83d6c9';
-const blue='#a3c6f7', base='#111922', edge='#2b3746', sep='#2a3543';
+const blue='#a3c6f7', base='#111922', edge='#2b3746';
 const widths = {desktop:846, medium:536, phone:320};
+const cardRadius=12, tileRadius=8;
+const compactPadding=20, widePadding=24, panelPadding=12;
+const columnGap=12, rowGap=16, tileGap=8;
+// GitHub’s inline image baseline supplies the last few pixels of the row gap.
+const imageRowPadding=12;
 
 function shape(str,size,weight,tracking) {
   if (!fonts.has(weight)) fonts.set(weight, weight==='mono'
@@ -30,6 +35,8 @@ function shape(str,size,weight,tracking) {
 const measure=(str,size=14,wt=430,spacing=0)=>shape(str,size,wt,spacing).width;
 const group=(x,y,s,content)=>`<g transform="translate(${x} ${y}) scale(${s})">${content}</g>`;
 const rect=(x,y,w,h,c,r=0,stroke='none')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" stroke="${stroke}"/>`;
+const border=(x,y,w,h,radius)=>rect(x+.5,y+.5,w-1,h-1,'none',radius-.5,edge);
+const rule=(x,y,width)=>rect(x,y,width,1,edge);
 const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
 const stroke=(d,c,t=1.7)=>`<path d="${d}" stroke="${c}" stroke-width="${t}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
 function text(str,x,y,size=14,c=body,wt=430,spacing=0,align='start'){
@@ -87,11 +94,11 @@ async function photo(name,x,y,w,h,saturation=.72,brightness=.9){
     .resize(w*2,h*2).modulate({saturation,brightness}).jpeg({quality:94}).toBuffer();
   return `<image x="${x}" y="${y}" width="${w}" height="${h}" href="data:image/jpeg;base64,${jpeg.toString('base64')}"/>`;
 }
-async function save(name,w,h,content,r=12,separate=false){
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w*2}" height="${h*2}" viewBox="0 0 ${w} ${h}">
-    <clipPath id="frame">${rect(0,0,w,h,'white',r)}</clipPath>
-    <g clip-path="url(#frame)">${separate?'':rect(0,0,w,h,base)}${content}</g>
-    ${separate?'':rect(.5,.5,w-1,h-1,'none',r-.5,edge)}</svg>`;
+async function save(name,w,h,content,{separate=false,rightGap=0,bottomGap=0}={}){
+  const canvasWidth=w+rightGap, canvasHeight=h+bottomGap;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${canvasWidth*2}" height="${canvasHeight*2}" viewBox="0 0 ${canvasWidth} ${canvasHeight}">
+    <clipPath id="frame">${rect(0,0,w,h,'white',cardRadius)}</clipPath>
+    ${separate?content:`<g clip-path="url(#frame)">${rect(0,0,w,h,base)}${content}</g>${border(0,0,w,h,cardRadius)}`}</svg>`;
   await sharp(Buffer.from(svg)).webp({quality:94,smartSubsample:true,effort:5}).toFile(path.join(output,name+'.webp'));
 }
 // Find balanced, font-measured lines without one- or two-word fragments.
@@ -135,7 +142,7 @@ const projects=[
 ["nicoblocks","NicoBlocks","3D STEM game for children ages 7–12 featuring LEGO™-style interlocking building blocks, electrical circuits, lights and motors. Includes guided challenges exploring mechanical and electrical principles through hands-on experimentation.","Three.js · Rapier · WebGL · Vite","Live"],
 ["assethangar","Asset Hangar","Digital asset manager for Blender and Unreal Engine that organizes 3D models, textures and audio files in a searchable local library. Includes interactive previews, duplicate detection, batch renaming, usage history and AI-assisted imports.","C#  ·  Blazor Hybrid  ·  SQLite","In development"],
 ["tether","Tether","Personal organizer for individuals with ADHD, featuring an interactive calendar, notes, appointment reminders, daily routines and recurring household tasks. AI breaks tasks into small steps and uses guided conversation to help users get started.","C#  ·  Blazor  ·  .NET MAUI","In development"],
-["olimpico","Café Olimpico","Interactive 3D diorama of Café Olimpico in Montréal’s Mile End, featuring a virtual walkthrough of the café, terrace and surrounding streets. Includes a guided drone tour, dynamic lighting, simulated snowfall, street traffic and a jazz soundtrack.","TypeScript · Three.js · WebGL 2","In development"]
+["olimpico","Café Olimpico","Interactive 3D diorama of Café Olimpico in Montréal’s Mile End, featuring a guided café tour covering the interior, terrace and surrounding streets. Includes dynamic lighting, simulated snowfall, street traffic and a jazzy soundtrack.","TypeScript · Three.js · WebGL 2","Live"]
 ];
 const coreStack = [
   {
@@ -213,10 +220,11 @@ function emailRow(x,baseline,fontSize,color,weight,tracking,logoX,logoSize){
 
 async function heading(mode,w) {
   const phone=mode==='phone',wide=mode==='desktop';
-  const x=phone?19:25;
-  const summary=wrap(intro,phone?w-2*x:486,phone?13.8:14.1,425);
+  const x=wide?widePadding:compactPadding, split=544;
+  const summaryWidth=wide?split-2*x:w-2*x;
+  const summary=wrap(intro,summaryWidth,phone?13.8:14.1,425);
   const summaryY=phone?157:142, leading=phone?19.4:20.7;
-  const divider=Math.round(summaryY+(summary.split('|').length-1)*leading+22);
+  const divider=Math.round(summaryY+(summary.split('|').length-1)*leading+x);
   const h=wide?207:divider+76;
   let s=gradient('tint',[[0,'#131e28'],[1,'#101722']])+rect(0,0,w,h,'url(#tint)');
   s+=gradient('rule',[[0,'#45bfb3'],[.6,'#588aca'],[1,'#588aca',.03]])+rect(0,0,w,2,'url(#rule)');
@@ -229,22 +237,22 @@ async function heading(mode,w) {
   }else{
     s+=text('Senior Full Stack .NET Developer & Data Engineer',x,108,16,blue,535,-.25);
   }
-  s+=lines(summary,x,summaryY,wide?491:w-2*x,phone?13.8:14.1,leading,body,425,7);
+  s+=lines(summary,x,summaryY,summaryWidth,phone?13.8:14.1,leading,body,425,7);
   if(wide) {
-    const split=544, inset=24;
-    s+=rect(split,2,w-split,h-2,'#0e1620')+rect(split,2,1,h-2,sep);
+    const inset=x;
+    s+=rect(split,2,w-split,h-2,'#0e1620')+rect(split,2,1,h-2,edge);
     const facts=[['FOCUS','Applied AI in healthcare'],['ETHOS','AI and data for the greater good'],['EMAIL']];
     const rowHeight=h/facts.length;
     facts.forEach(([title,value],i)=>{
       const center=(i+.5)*rowHeight;
-      if(i) s+=rect(split+inset,i*rowHeight,w-split-2*inset,1,sep);
+      if(i) s+=rule(split+inset,i*rowHeight,w-split-2*inset);
       s+=label(title,split+inset,center-8,muted,10.6);
       s+=title==='EMAIL'
         ? emailRow(split+inset,center+12.5,12.2,white,580,-.18,w-inset-41,35)
         : text(value,split+inset,center+12.5,14.1,i===1?'#b5eadf':white,580,-.18);
     });
   }else{
-    s+=rect(x,divider,w-2*x,1,sep);
+    s+=rule(x,divider,w-2*x);
     s+=text('AI and data for the greater good',x,divider+27,14.1,teal,600,-.13);
     s+=emailRow(x,divider+48,phone?11.3:12.6,body,470,0,w-x-37,32);
   }
@@ -253,77 +261,101 @@ async function heading(mode,w) {
 
 async function flagship(mode,w){
   const phone=mode==='phone', wide=mode==='desktop';
-  const top=wide?405:phone?485:405, side=wide?470:w, h=top+(wide?0:phone?400:400), x=phone?19:25;
-  let s=await photo('clinicflow',0,0,side,top,.62,.93);
-  s+=gradient('shade',[[0,'#091320',.97],[.46,'#091320',.81],[1,'#091320',.47]])+rect(0,0,side,top,'url(#shade)');
-  s+=gradient('v',[[0,'#091320',.05],[.64,'#091320',.25],[1,'#091320',.98]],false)+rect(0,0,side,top,'url(#v)');
-  s+=icon('pulse',x,18,20,blue)+label(phone?'PRACTICE MANAGEMENT · EMR':'PRACTICE MANAGEMENT · EMR · APPLIED AI',x+29,32,blue,10.7);
-  s+=text('ClinicFlow-AI',x-1,phone?76:81,phone?28:33,white,665,-1);
-  const size=phone?14:wide?14.6:14.4, leading=wide?20.5:20;
-  const count=phone?8:wide?6:5;
-  let paragraphY=phone?103:wide?112:107;
-  clinic.forEach((paragraph,i)=>{
-    const rows=wrap(paragraph,side-2*x,size,435);
-    s+=lines(rows,x,paragraphY,side-2*x,size,leading,'#dce3ec',435,count);
-    paragraphY+=rows.split('|').length*leading+13;
-  });
-  if(phone) s+=text('C#  ·  .NET  ·  Blazor  ·  EF Core  ·  SQL Server',x,top-78,12.1,blue,540);
-  else s+=chips(['C#','.NET','Blazor','EF Core','SQL Server','Applied AI'],x,top-102,11.8);
-  s+=rect(x,top-60,side-2*x,1,'#334050');
-  if(phone){
-    s+=text('clinicflow-ai.dev',x,top-15,13.2,blue,'mono')+icon('arrow',x+141,top-28,16,blue);
-  }else{
-    s+=text('clinicflow-ai.dev',side-x-21,top-25,13.4,blue,'mono',0,'end')+icon('arrow',side-x-17,top-39,18,blue);
+  const x=wide?widePadding:compactPadding, side=wide?470:w;
+  const size=phone?14:wide?14.6:14.4, leading=20;
+  const titleY=phone?76:80, textWidth=side-2*x;
+  let paragraphY=titleY+30, description='';
+  for(const paragraph of clinic){
+    const rows=wrap(paragraph,textWidth,size,435);
+    description+=lines(rows,x,paragraphY,textWidth,size,leading,'#dce3ec',435);
+    paragraphY+=rows.split('|').length*leading+columnGap;
   }
-  if(wide) s+=rect(side,0,1,h,sep);
-  else s+=rect(0,top,w,1,sep);
-  const kx=wide?side+24:x,ky=wide?32:top+28;
+  const techY=paragraphY-8, footerRule=techY+(phone?22:34);
+  const linkY=footerRule+26, leftHeight=linkY+x+4;
+  const kx=wide?side+x:x, featureWidth=w-kx-x-28;
+  const featureSize=phone?13.2:13.6;
+  const featureLeading=18, featureFirstTitle=x+40;
+  const featureCopy=features.map(([, ,copy])=>wrap(copy,featureWidth,featureSize,420));
+  const featureLines=Math.max(...featureCopy.map(copy=>copy.split('|').length));
+  const featureStride=60+(featureLines-1)*featureLeading;
+  const featureHeight=featureFirstTitle+(features.length-1)*featureStride+20+(featureLines-1)*featureLeading+x+4;
+  const h=wide?Math.max(leftHeight,featureHeight):leftHeight+featureHeight;
+  const imageHeight=wide?h:leftHeight, featureTop=wide?0:leftHeight;
+  let s=await photo('clinicflow',0,0,side,imageHeight,.62,.93);
+  s+=gradient('shade',[[0,'#091320',.97],[.46,'#091320',.81],[1,'#091320',.47]])+rect(0,0,side,imageHeight,'url(#shade)');
+  s+=gradient('v',[[0,'#091320',.05],[.64,'#091320',.25],[1,'#091320',.98]],false)+rect(0,0,side,imageHeight,'url(#v)');
+  s+=icon('pulse',x,18,20,blue)+label(phone?'PRACTICE MANAGEMENT · EMR':'PRACTICE MANAGEMENT · EMR · APPLIED AI',x+28,32,blue,10.7);
+  s+=text('ClinicFlow-AI',x,titleY,phone?28:33,white,665,-1)+description;
+  if(phone) s+=text('C#  ·  .NET  ·  Blazor  ·  EF Core  ·  SQL Server',x,techY+5,12.1,blue,540);
+  else s+=chips(['C#','.NET','Blazor','EF Core','SQL Server','Applied AI'],x,techY,11.8);
+  const footerShift=wide?h-leftHeight:0;
+  s+=rule(x,footerRule+footerShift,textWidth);
+  s+=text('clinicflow-ai.dev',x,linkY+footerShift,13.2,blue,'mono')+icon('arrow',x+141,linkY+footerShift-13,16,blue);
+  if(wide) s+=rect(side,0,1,h,edge);
+  else s+=rule(0,leftHeight,w);
+  const ky=featureTop+x+8;
   s+=label('KEY CAPABILITIES',kx,ky,'#b6c6e0',11.2);
-  s+=icon('pulse',w-x-25,ky-16,23,'#7799ba');
-  features.forEach(([name,title,copy],i)=>{
-    const px=wide?kx:phone?x:x;
-    const py=wide?70+i*83:phone?top+59+i*90:top+59+i*90;
-    const size=wide?13.6:phone?13.2:13, width=wide?303:phone?254:440;
-    const description=wrap(copy,width,size,420);
-    if(wide&&i) s+=rect(kx,py-29,w-kx-x,1,sep);
-    s+=icon(name,px,py-14,18,blue)+text(title,px+28,py,wide?14.6:phone?14:13.5,white,610,-.2);
-    s+=lines(description,px+28,py+20,width,size,18,body,420,3);
+  s+=icon('pulse',w-x-23,ky-15,23,'#7799ba');
+  features.forEach(([name,title],i)=>{
+    const py=featureTop+featureFirstTitle+i*featureStride;
+    if(i) s+=rule(kx,py-26,w-kx-x);
+    s+=icon(name,kx,py-14,18,blue)+text(title,kx+28,py,14.3,white,610,-.2);
+    s+=lines(featureCopy[i],kx+28,py+20,featureWidth,featureSize,featureLeading,body,420,3);
   });
   await save('clinicflow-'+mode,w,h,s);
 }
 
-async function project(mode,width,[file,name,copy,tech,status]){
+function projectLayout(mode,width,[file,,copy,,status]){
   const desktop=mode==='desktop', mid=mode==='medium', live=status==='Live';
   const creative=desktop && file==='olimpico';
   const pair=desktop && !live && !creative;
   const sideBySide=mid || creative;
-  const w=creative?width:pair?418:desktop?274:width;
-  const h=creative?225:pair?282:desktop?340:mid?254:290;
-  const px=creative?411:mid?186:19, titleY=creative?42:mid?38:desktop?116:67;
-  const imageW=creative?404:mid?174:w, imageH=sideBySide?h:desktop?106:94;
+  const columns=desktop&&!creative?(pair?2:3):1;
+  const w=(width-(columns-1)*columnGap)/columns;
+  const imageW=creative?396:mid?172:w;
+  const px=sideBySide?imageW+compactPadding:compactPadding;
+  const titleY=sideBySide?compactPadding+22:desktop?116:80;
+  const available=w-px-compactPadding, size=desktop?13.8:14.4;
+  const rows=wrap(copy,available,size);
+  const textY=titleY+28, leading=20, footerHeight=48;
+  const height=textY+(rows.split('|').length-1)*leading+compactPadding+footerHeight;
+  return {desktop,mid,live,creative,pair,sideBySide,w,imageW,px,titleY,available,size,rows,textY,leading,footerHeight,height};
+}
+
+async function project(mode,width,data){
+  const [file,name,,tech,status]=data;
+  const layout=projectLayout(mode,width,data);
+  const {desktop,mid,live,creative,pair,sideBySide,w,imageW,px,titleY,available,size,rows,textY,leading,footerHeight}=layout;
+  const row=projects.filter(([key,,,,state])=>file==='olimpico'?key===file:key!=='olimpico'&&state===status);
+  const h=Math.max(...row.map(entry=>projectLayout(mode,width,entry).height));
+  const imageH=sideBySide?h:desktop?106:94;
   const saturation=({assethangar:.48,olimpico:.84,nicoblocks:.6})[file] ?? .75;
   const background=pair&&file==='assethangar'?'assethangar-wide':file;
   let s=await photo(background,0,0,imageW,imageH,saturation,file==='montreal'?1.32:.9);
   s+=gradient('image',sideBySide?[[0,base,.03],[.68,base,.03],[1,base,1]]:
     [[0,base,desktop?.08:.32],[.4,base,desktop?.12:.57],[1,base,1]],sideBySide);
   s+=rect(0,0,imageW,imageH,'url(#image)');
-  const titleSize=creative?23:mid?21:19.5;
+  const badgeWidth=live ? 49 : desktop ? 100 : 115, left=w-compactPadding-badgeWidth;
+  const titleMax=creative?23:mid?21:19.5, titleWidth=left-px-tileGap;
+  let titleSize=titleMax;
+  while(measure(name,titleSize,650,-.53)>titleWidth) titleSize-=.25;
+  if(titleSize<18) throw Error('Title overlaps status: '+name);
   s+=text(name,px,titleY,titleSize,white,650,-.53);
-  const badgeWidth=live ? 49 : desktop ? 100 : 115, left=w-18-badgeWidth;
-  if(px+measure(name,titleSize,650,-.53)+8>left) throw Error('Title overlaps status: '+name);
   s+=rect(left,titleY-18,badgeWidth,22,live?'#103326':'#1c2733',11,live?'#286848':'#334252');
   const ink=live?'#80e8ac':body;
   s+=text(status,left+badgeWidth/2-(live?7:0),titleY-3,10.8,ink,530,0,'center');
   if(live) s+=icon('arrow',left+30,titleY-14,14,ink);
-  const available=w-px-19, size=desktop?13.8:14.4;
-  const rows=wrap(copy,available,size);
-  s+=lines(rows,px,titleY+26,available,size,desktop?19.8:20,body,430,creative||pair?5:desktop?8:mid?6:7);
-  s+=rect(px,h-48,w-px-19,1,sep);
+  s+=lines(rows,px,textY,available,size,leading,body,430);
+  s+=rule(px,h-footerHeight,available);
   const techSize=desktop?11.5:12.3;
   const footer=creative?tech+' · Python · FFmpeg':tech;
   if(measure(footer,techSize,'mono',-.09)>available) throw Error('Stack exceeds card width: '+name);
-  s+=text(footer,px,h-19,techSize,blue,'mono',-.09);
-  await save(`${file}-${mode}`,w,h,s,10);
+  s+=text(footer,px,h-compactPadding,techSize,blue,'mono',-.09);
+  const hasNeighbor=row.at(-1)[0]!==file;
+  await save(`${file}-${mode}`,w,h,s,{
+    rightGap:desktop&&hasNeighbor?columnGap:0,
+    bottomGap:(live&&file!=='olimpico')||(!desktop&&hasNeighbor)?imageRowPadding:0
+  });
 }
 // The technology marks are bundled locally for deterministic GitHub cards.
 const marks=new Map();
@@ -346,11 +378,11 @@ function mark(name,x,y,size,opacity=1){
   return `<image href="${marks.get(name)}" x="${x}" y="${y}" width="${size}" height="${size}" opacity="${opacity}"/>`;
 }
 function technologyTile([name,logos,vendor,brand],id,x,y,w,h,shade){
-  const tile=30, inset=12;
+  const tile=30, inset=panelPadding;
   const main=logos[0],badgeWidth=measure(vendor,10.4,520)+(brand?32:18);
   const clip='clip'+id;
   let s=gradient('tint'+id,[[0,shade],[.86,'#0e141f']]);
-  s+='<clipPath id="'+clip+'">'+rect(x,y,w,h,'white',8)+'</clipPath>';
+  s+='<clipPath id="'+clip+'">'+rect(x,y,w,h,'white',tileRadius)+'</clipPath>';
   s+='<g clip-path="url(#'+clip+')">'+rect(x,y,w,h,'url(#tint'+id+')');
   // Keep the opaque square backgrounds of package icons out of the watermark.
   if(main==='anglesharp'||main==='mcp'){
@@ -359,11 +391,11 @@ function technologyTile([name,logos,vendor,brand],id,x,y,w,h,shade){
     s+='<g clip-path="url(#'+mask+')">'+mark(main,x+w-99,y+4,116,.075)+'</g>';
   }else s+=mark(main,x+w-99,y+4,116,main==='openai' ? .08 : .105);
   logos.forEach((key,i)=>{
-    const left=x+inset+i*(tile+6), top=y+9;
+    const left=x+inset+i*(tile+6), top=y+tileGap+2;
     s+=rect(left,top,tile,tile,'#f8f9ff',6)+(key==='openai'?mark(key,left+.5,top+.5,tile-1):mark(key,left+4,top+4,tile-8));
   });
   if(vendor){
-    const bx=x+w-inset-badgeWidth,by=y+9+(tile-19)/2;
+    const bx=x+w-inset-badgeWidth,by=y+tileGap+2+(tile-19)/2;
     if(bx<x+inset+logos.length*(tile+6)) throw Error('Badge overlaps logos: '+name);
     s+=rect(bx,by,badgeWidth,19,'#20293a',9.5,'#354051');
     if(brand) s+=mark(brand,bx+7,by+4.2,10.5);
@@ -375,14 +407,14 @@ function technologyTile([name,logos,vendor,brand],id,x,y,w,h,shade){
   if(size<14) throw Error('Label too small: '+name);
   s+=text(parts[0],x+inset,y+h-12,size,white,665,-.22);
   if(suffix)s+=text(suffix,x+inset+measure(parts[0],size,665,-.22),y+h-12,size,body,530,-.22);
-  return s+'</g>'+rect(x+.5,y+.5,w-1,h-1,'none',8,'#ffffff13');
+  return s+'</g>'+border(x,y,w,h,tileRadius);
 }
 async function stack(file,groups,mode,w){
   const wide=mode==='desktop', mid=mode==='medium';
-  const gap=wide?12:10, cw=wide?(w-(groups.length-1)*gap)/groups.length:w;
-  const columns=mid?2:1, tileH=73, tileGap=8, gridY=42;
+  const gap=wide?columnGap:rowGap, cw=wide?(w-(groups.length-1)*gap)/groups.length:w;
+  const columns=mid?2:1, tileH=73, gridY=42;
   const gridBottom=rows=>gridY+Math.ceil(rows/columns)*(tileH+tileGap)-tileGap;
-  const panelHeight=({rows})=>gridBottom(rows.length)+10;
+  const panelHeight=({rows})=>gridBottom(rows.length)+panelPadding;
   const heights=groups.map(panelHeight);
   const height=wide?Math.max(...heights):heights.reduce((sum,value)=>sum+value,0)+gap*(groups.length-1);
   const colors=[
@@ -394,17 +426,17 @@ async function stack(file,groups,mode,w){
   groups.forEach(({title,rows},i)=>{
     const x=wide?i*(cw+gap):0, y=wide?0:offsetY;
     const ch=heights[i];
-    const [accent,...shades]=colors[i],tw=(cw-20-tileGap*(columns-1))/columns;
+    const [accent,...shades]=colors[i],tw=(cw-2*panelPadding-tileGap*(columns-1))/columns;
     s+=gradient('panel'+i,[[0,'#1b2634'],[1,'#101721']],false);
-    s+=rect(x+.5,y+.5,cw-1,ch-1,'url(#panel'+i+')',12,'#354252');
-    s+=text(title,x+16,y+27,15.8,accent,635,-.24);
+    s+=rect(x,y,cw,ch,'url(#panel'+i+')',cardRadius)+border(x,y,cw,ch,cardRadius);
+    s+=text(title,x+panelPadding,y+27,15.8,accent,635,-.24);
     rows.forEach((row,j)=>{
       const col=j%columns, line=Math.floor(j/columns);
-      s+=technologyTile(row,'row'+i+j,x+10+col*(tw+tileGap),y+gridY+line*(tileH+tileGap),tw,tileH,shades[j]);
+      s+=technologyTile(row,'row'+i+j,x+panelPadding+col*(tw+tileGap),y+gridY+line*(tileH+tileGap),tw,tileH,shades[j]);
     });
     offsetY+=ch+gap;
   });
-  await save(file+'-'+mode,w,height,s,12,true);
+  await save(file+'-'+mode,w,height,s,{separate:true});
 }
 
 function describeStack(groups){

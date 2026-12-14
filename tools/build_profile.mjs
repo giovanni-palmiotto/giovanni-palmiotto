@@ -118,8 +118,7 @@ function wrap(copy,width,size,weight=430) {
 // The same copy drives all three card sizes and the README descriptions.
 // Compact layouts include experience inline because there is no separate facts column.
 const experience='15+ years';
-const compactIntro='15+ years building healthcare systems, from practice management and EMR platforms to data warehouses and integrations. Applying AI and data to improve clinical workflows and support patient care.';
-const desktopIntro='15+ years building healthcare systems, from practice management and EMR platforms to data warehouses and integrations. Applying AI and data to improve clinical workflows and support patient care.';
+const intro='15+ years developing practice management platforms, clinical applications, and data integration systems for healthcare.';
 const clinic=[
 "Independently architected, designed and developed practice management and EMR platform integrating scheduling, clinical charting, billing, analytics and patient records.",
 "Features 15+ AI capabilities, including dictation-to-SOAP note conversion, patient summaries, medical image analysis, prescribing checks, diagnosis coding (ICD-10-CA), claim readiness assessment, document summarization and follow-up recommendations."
@@ -215,7 +214,7 @@ function emailRow(x,baseline,fontSize,color,weight,tracking,logoX,logoSize){
 async function heading(mode,w) {
   const phone=mode==='phone',wide=mode==='desktop';
   const x=phone?19:25;
-  const summary=wrap(wide?desktopIntro:compactIntro,phone?w-2*x:486,phone?13.8:14.1,425);
+  const summary=wrap(intro,phone?w-2*x:486,phone?13.8:14.1,425);
   const summaryY=phone?157:142, leading=phone?19.4:20.7;
   const divider=Math.round(summaryY+(summary.split('|').length-1)*leading+22);
   const h=wide?207:divider+76;
@@ -430,7 +429,7 @@ for(const [mode,w] of Object.entries(widths)){
 
 // Keep the accessible README text in sync with the visible cards.
 const descriptions={
-  intro:['View the LinkedIn profile of Giovanni Palmiotto, Senior Full Stack .NET Developer & Data Engineer contact giovanni.palmiotto@outlook.com.',compactIntro,'AI and data for the greater good.'].join(' '),
+  intro:['View the LinkedIn profile of Giovanni Palmiotto, Senior Full Stack .NET Developer & Data Engineer contact giovanni.palmiotto@outlook.com.',intro,'AI and data for the greater good.'].join(' '),
   clinicflow:['ClinicFlow-AI.',...clinic,...features.map(([,title,copy])=>title+'. '+copy),'C#, .NET, Blazor, EF Core, SQL Server.'].join(' '),
   stack:describeStack(coreStack),
   project_tools:describeStack(projectTools)

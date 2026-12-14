@@ -2,7 +2,7 @@
   <a href="https://www.linkedin.com/in/giovanni-palmiotto"><picture>
     <source media="(min-width: 1152px)" srcset="assets/refined/intro-desktop.webp">
     <source media="(min-width: 534px)" srcset="assets/refined/intro-medium.webp">
-    <img src="assets/refined/intro-phone.webp" width="100%" alt="View the LinkedIn profile of Giovanni Palmiotto, Senior Full Stack .NET Developer &amp; Data Engineer contact giovanni.palmiotto@outlook.com. 15+ years building healthcare systems, from practice management and EMR platforms to data warehouses and integrations. Applying AI and data to improve clinical workflows and support patient care. AI and data for the greater good.">
+    <img src="assets/refined/intro-phone.webp" width="100%" alt="View the LinkedIn profile of Giovanni Palmiotto, Senior Full Stack .NET Developer &amp; Data Engineer contact giovanni.palmiotto@outlook.com. 15+ years developing practice management platforms, clinical applications, and data integration systems for healthcare. AI and data for the greater good.">
   </picture></a>
 </p>
 
@@ -52,11 +52,13 @@
 <h3><picture><source media="(min-width: 1152px) and (prefers-color-scheme: dark)" srcset="assets/refined/heading-creative-desktop-dark.svg"><source media="(min-width: 1152px)" srcset="assets/refined/heading-creative-desktop-light.svg"><source media="(min-width: 534px) and (prefers-color-scheme: dark)" srcset="assets/refined/heading-creative-medium-dark.svg"><source media="(min-width: 534px)" srcset="assets/refined/heading-creative-medium-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/refined/heading-creative-mobile-dark.svg"><img src="assets/refined/heading-creative-mobile-light.svg" width="100%" alt="03 Creative Technology"></picture></h3>
 
 <p>
+  <a href="https://cafeolimpico.mkultradev.app/">
   <picture>
     <source media="(min-width: 1152px)" srcset="assets/refined/olimpico-desktop.webp">
     <source media="(min-width: 534px)" srcset="assets/refined/olimpico-medium.webp">
     <img src="assets/refined/olimpico-phone.webp" width="100%" alt="Café Olimpico, in development. Interactive 3D diorama of Café Olimpico in Montréal’s Mile End, featuring a virtual walkthrough of the café, terrace and surrounding streets. Includes a guided drone tour, dynamic lighting, simulated snowfall, street traffic and a jazz soundtrack. TypeScript, Three.js, WebGL 2, Python, FFmpeg.">
   </picture>
+  </a>
 </p>
 
 <h3><picture><source media="(min-width: 1152px) and (prefers-color-scheme: dark)" srcset="assets/refined/heading-technology-desktop-dark.svg"><source media="(min-width: 1152px)" srcset="assets/refined/heading-technology-desktop-light.svg"><source media="(min-width: 534px) and (prefers-color-scheme: dark)" srcset="assets/refined/heading-technology-medium-dark.svg"><source media="(min-width: 534px)" srcset="assets/refined/heading-technology-medium-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/refined/heading-technology-mobile-dark.svg"><img src="assets/refined/heading-technology-mobile-light.svg" width="100%" alt="04 Core Technology Stack"></picture></h3>

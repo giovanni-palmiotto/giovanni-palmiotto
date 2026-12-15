@@ -48,7 +48,7 @@
   href="https://railworks.mkultradev.app/"><picture><source
   media="(min-width: 1152px)" width="49.28%" srcset="assets/refined/railworks-desktop.webp"><source
   media="(min-width: 534px)" srcset="assets/refined/railworks-medium.webp"><img
-  src="assets/refined/railworks-phone.webp" width="100%" alt="Worldscale Railworks, coming soon. 3D model railway simulator with 11 layouts. Drive an express train across Switzerland’s Landwasser Viaduct or haul freight through Canada’s Spiral Tunnels. Build your own railway with sculpted terrain, bridges and working signals. TypeScript, Three.js, WebGL 2, Vite."></picture></a></p>
+  src="assets/refined/railworks-phone.webp" width="100%" alt="Worldscale Railworks (live project). 3D model railway simulator with 11 layouts. Drive an express train across Switzerland’s Landwasser Viaduct or haul freight through Canada’s Spiral Tunnels. Build your own railway with sculpted terrain, bridges and working signals. TypeScript, Three.js, WebGL 2, Vite."></picture></a></p>
 
 <h3><picture><source media="(min-width: 1152px) and (prefers-color-scheme: dark)" srcset="assets/refined/heading-technology-desktop-dark.svg"><source media="(min-width: 1152px)" srcset="assets/refined/heading-technology-desktop-light.svg"><source media="(min-width: 534px) and (prefers-color-scheme: dark)" srcset="assets/refined/heading-technology-medium-dark.svg"><source media="(min-width: 534px)" srcset="assets/refined/heading-technology-medium-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/refined/heading-technology-mobile-dark.svg"><img src="assets/refined/heading-technology-mobile-light.svg" width="100%" alt="04 Core Technology Stack"></picture></h3>
 

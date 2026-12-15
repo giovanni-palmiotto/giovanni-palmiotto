@@ -154,7 +154,7 @@ const upcomingSoftware=[
 ];
 const creativeProjects=[
 ["olimpico","Café Olimpico","Interactive 3D diorama of Café Olimpico in Montréal’s Mile End, featuring a guided café tour covering the interior, terrace and surrounding streets. Includes dynamic lighting, simulated snowfall, street traffic and a jazzy soundtrack.","TypeScript · Three.js · WebGL 2","Live"],
-["railworks","Worldscale Railworks","3D model railway simulator with 11 layouts. Drive an express train across Switzerland’s Landwasser Viaduct or haul freight through Canada’s Spiral Tunnels. Build your own railway with sculpted terrain, bridges and working signals.","TypeScript · Three.js · WebGL 2 · Vite","Coming soon"]
+["railworks","Worldscale Railworks","3D model railway simulator with 11 layouts. Drive an express train across Switzerland’s Landwasser Viaduct or haul freight through Canada’s Spiral Tunnels. Build your own railway with sculpted terrain, bridges and working signals.","TypeScript · Three.js · WebGL 2 · Vite","Live"]
 ];
 const projectRows=[liveSoftware,upcomingSoftware,creativeProjects];
 const coreStack = [
@@ -336,7 +336,7 @@ function projectLayout(mode,width,row,[,,copy]){
 async function project(mode,row,data,layout,h){
   const [file,name,,tech,status]=data;
   const {desktop,sideBySide,w,imageW,px,titleY,available,size,rows,textY,leading,footerHeight}=layout;
-  const live=status==='Live', linked=live || status==='Coming soon';
+  const live=status==='Live';
   const imageH=sideBySide?h:layout.bannerHeight;
   const saturation=({assethangar:.48,olimpico:.84,railworks:.95,nicoblocks:.6})[file] ?? .75;
   const background=desktop&&file==='assethangar'?'assethangar-wide':file;
@@ -349,8 +349,8 @@ async function project(mode,row,data,layout,h){
   // Narrow the development pill on phones before shrinking a long title below 18px.
   const badgeMax=Math.floor(available-tileGap-measure(name,18,650,-.53));
   const badgeWidth=live ? 49 : Math.min(desktop?100:115,badgeMax);
-  const badgeSize=linked && !live ? 10.4 : 10.8;
-  if(badgeWidth<measure(status,badgeSize,530)+(linked?26:12)) throw Error('Status too wide: '+name);
+  const badgeSize=10.8;
+  if(badgeWidth<measure(status,badgeSize,530)+(live?26:12)) throw Error('Status too wide: '+name);
   const left=w-compactPadding-badgeWidth;
   const titleMax=sideBySide?21:19.5, titleWidth=left-px-tileGap;
   let titleSize=titleMax;
@@ -358,9 +358,9 @@ async function project(mode,row,data,layout,h){
   if(titleSize<18) throw Error('Title overlaps status: '+name);
   s+=text(name,px,titleY,titleSize,white,650,-.53);
   s+=rect(left,titleY-18,badgeWidth,22,live?'#103326':'#1c2733',11,live?'#286848':'#334252');
-  const ink=live?'#80e8ac':linked?blue:body;
-  s+=text(status,left+badgeWidth/2-(linked?7:0),titleY-3,badgeSize,ink,530,0,'center');
-  if(linked) s+=icon('arrow',left+badgeWidth-19,titleY-14,14,ink);
+  const ink=live?'#80e8ac':body;
+  s+=text(status,left+badgeWidth/2-(live?7:0),titleY-3,badgeSize,ink,530,0,'center');
+  if(live) s+=icon('arrow',left+badgeWidth-19,titleY-14,14,ink);
   s+=lines(rows,px,textY,available,size,leading,body,430);
   s+=rule(px,h-footerHeight,available);
   const techSize=desktop?11.5:12.3;

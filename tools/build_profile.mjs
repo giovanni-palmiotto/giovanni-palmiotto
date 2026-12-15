@@ -92,11 +92,11 @@ function gradient(id,colors,across=true){
 async function photo(name,x,y,w,h,saturation=.72,brightness=.9){
   const source=sharp(path.join(root,'assets/backgrounds',name+'.jpg'));
   // Center the portrait crop on the cab, which sits left of the panorama's midpoint.
-  if(name==='railworks' && w<h){
+  if(name==='worldscale_railworks' && w<h){
     const {width,height}=await source.metadata();
     source.extract({left:0,top:0,width:Math.round(width*.78),height});
   }
-  const position=name==='railworks' && w>h?'north':'centre';
+  const position=name==='worldscale_railworks' && w>h?'north':'centre';
   const jpeg=await source.resize(w*2,h*2,{position}).modulate({saturation,brightness}).jpeg({quality:94}).toBuffer();
   return `<image x="${x}" y="${y}" width="${w}" height="${h}" href="data:image/jpeg;base64,${jpeg.toString('base64')}"/>`;
 }
@@ -154,7 +154,7 @@ const upcomingSoftware=[
 ];
 const creativeProjects=[
 ["olimpico","Café Olimpico","Interactive 3D diorama of Café Olimpico in Montréal’s Mile End, featuring a guided café tour covering the interior, terrace and surrounding streets. Includes dynamic lighting, simulated snowfall, street traffic and a jazzy soundtrack.","TypeScript · Three.js · WebGL 2","Live"],
-["railworks","Worldscale Railworks","3D model railway simulator with 11 layouts. Drive an express train across Switzerland’s Landwasser Viaduct or haul freight through Canada’s Spiral Tunnels. Build your own railway with sculpted terrain, bridges and working signals.","TypeScript · Three.js · WebGL 2 · Vite","Live"]
+["worldscale_railworks","Worldscale Railworks","3D model railway simulator with 11 layouts. Drive an express train across Switzerland’s Landwasser Viaduct or haul freight through Canada’s Spiral Tunnels. Build your own railway with sculpted terrain, bridges and working signals.","TypeScript · Three.js · WebGL 2 · Vite","Live"]
 ];
 const projectRows=[liveSoftware,upcomingSoftware,creativeProjects];
 const coreStack = [
@@ -338,7 +338,7 @@ async function project(mode,row,data,layout,h){
   const {desktop,sideBySide,w,imageW,px,titleY,available,size,rows,textY,leading,footerHeight}=layout;
   const live=status==='Live';
   const imageH=sideBySide?h:layout.bannerHeight;
-  const saturation=({assethangar:.48,olimpico:.84,railworks:.95,nicoblocks:.6})[file] ?? .75;
+  const saturation=({assethangar:.48,olimpico:.84,worldscale_railworks:.95,nicoblocks:.6})[file] ?? .75;
   const background=desktop&&file==='assethangar'?'assethangar-wide':file;
   let s=await photo(background,0,0,imageW,imageH,saturation,file==='montreal'?1.32:.9);
   const fade=sideBySide?[[0,base,.03],[.68,base,.03],[1,base,1]]:

@@ -90,8 +90,14 @@ function gradient(id,colors,across=true){
     colors.map(([offset,color,alpha=1])=>`<stop offset="${offset}" stop-color="${color}" stop-opacity="${alpha}"/>`).join('')+`</linearGradient>`;
 }
 async function photo(name,x,y,w,h,saturation=.72,brightness=.9){
-  const jpeg=await sharp(path.join(root,'assets/backgrounds',name+'.jpg'))
-    .resize(w*2,h*2).modulate({saturation,brightness}).jpeg({quality:94}).toBuffer();
+  const source=sharp(path.join(root,'assets/backgrounds',name+'.jpg'));
+  // Center the portrait crop on the cab, which sits left of the panorama's midpoint.
+  if(name==='railworks' && w<h){
+    const {width,height}=await source.metadata();
+    source.extract({left:0,top:0,width:Math.round(width*.78),height});
+  }
+  const position=name==='railworks' && w>h?'north':'centre';
+  const jpeg=await source.resize(w*2,h*2,{position}).modulate({saturation,brightness}).jpeg({quality:94}).toBuffer();
   return `<image x="${x}" y="${y}" width="${w}" height="${h}" href="data:image/jpeg;base64,${jpeg.toString('base64')}"/>`;
 }
 async function save(name,w,h,content,{separate=false,rightGap=0,bottomGap=0}={}){
@@ -113,7 +119,7 @@ function wrap(copy,width,size,weight=430) {
       if(used>width) break;
       const gap=(width-used)/width;
       const dangling=/ (a|an|and|for|of|the|in|or|to|with|at|on|can|3D|up|all|designed|the)$/i.test(line);
-      const splitTerm=/ (intake forms|tower crane|data warehouses|patient care|medical image|clinical data|wire circuits|public skating|practice management|chest X-ray|3D map|clinical content|AI features|and developed|chest X-rays|power outages|billing and|designed and|over every|fire calls|311 requests|air quality|snow removal|clinical systems|administrative work|three priorities)\b/i.test(' '+words[j-1]+' '+words[j]);
+      const splitTerm=/ (Landwasser Viaduct|Spiral Tunnels|express train|working signals|sculpted terrain|11 layouts|Café Olimpico|intake forms|tower crane|data warehouses|patient care|medical image|clinical data|wire circuits|public skating|practice management|chest X-ray|3D map|clinical content|AI features|and developed|chest X-rays|power outages|billing and|designed and|over every|fire calls|311 requests|air quality|snow removal|clinical systems|administrative work|three priorities)\b/i.test(' '+words[j-1]+' '+words[j]);
       const cost=best[j].cost+1+(splitTerm ? .48 : 0)+gap*gap*(j===n?4:8)+(dangling ? .10 : 0)-(/[.!?]$/.test(line) ? .09 : 0);
       if(!best[i]||cost<best[i].cost) best[i]={cost,rows:[line,...best[j].rows]};
     }
@@ -136,14 +142,21 @@ const features=[
 ["review","Clinical Decision Support","Screens for drug interactions and allergies, with prescribing recommendations."],
 ["db","Patient Summaries","Summarizes diagnoses, medications, allergies and recent encounters before each visit."]
 ];
-const projects=[
+// Each row shares a desktop height and gutter, regardless of project status.
+const liveSoftware=[
 ["montreal","Montréal Live","Live interactive 3D map of Montréal featuring STM bus routes, métro lines, service status and upcoming arrivals. Includes BIXI availability, roadwork, power outages, skating conditions, weather, air quality, snow removal, parking, towing and city notices.","TypeScript  ·  Google Maps  ·  GIS","Live"],
 ["patinlibre","Patin Libre Montréal","Live public skating guide consolidating schedules from La Ville de Montréal’s individual arena websites. Includes search filters by borough, arena, date and time, along with outdoor rink conditions, admission fees, closures and municipal notices.","C#  ·  ASP.NET Core  ·  JavaScript","Live"],
 ["nicoblocks","NicoBlocks","3D STEM game for children ages 7–12 featuring LEGO™-style interlocking building blocks, electrical circuits, lights and motors. Includes guided challenges exploring mechanical and electrical principles through hands-on experimentation.","Three.js · Rapier · WebGL · Vite","Live"],
+];
+const upcomingSoftware=[
 ["assethangar","Asset Hangar","Digital asset manager for Blender and Unreal Engine that organizes 3D models, textures and audio files in a searchable local library. Includes interactive previews, duplicate detection, batch renaming, usage history and AI-assisted imports.","C#  ·  Blazor Hybrid  ·  SQLite","In development"],
 ["tether","Tether","Personal organizer for individuals with ADHD, featuring an interactive calendar, notes, appointment reminders, daily routines and recurring household tasks. AI breaks tasks into small steps and uses guided conversation to help users get started.","C#  ·  Blazor  ·  .NET MAUI","In development"],
-["olimpico","Café Olimpico","Interactive 3D diorama of Café Olimpico in Montréal’s Mile End, featuring a guided café tour covering the interior, terrace and surrounding streets. Includes dynamic lighting, simulated snowfall, street traffic and a jazzy soundtrack.","TypeScript · Three.js · WebGL 2","Live"]
 ];
+const creativeProjects=[
+["olimpico","Café Olimpico","Interactive 3D diorama of Café Olimpico in Montréal’s Mile End, featuring a guided café tour covering the interior, terrace and surrounding streets. Includes dynamic lighting, simulated snowfall, street traffic and a jazzy soundtrack.","TypeScript · Three.js · WebGL 2","Live"],
+["railworks","Worldscale Railworks","3D model railway simulator with 11 layouts. Drive an express train across Switzerland’s Landwasser Viaduct or haul freight through Canada’s Spiral Tunnels. Build your own railway with sculpted terrain, bridges and working signals.","TypeScript · Three.js · WebGL 2 · Vite","Coming soon"]
+];
+const projectRows=[liveSoftware,upcomingSoftware,creativeProjects];
 const coreStack = [
   {
     title: 'Backend & data',
@@ -305,56 +318,59 @@ async function flagship(mode,w){
   await save('clinicflow-'+mode,w,h,s);
 }
 
-function projectLayout(mode,width,[file,,copy,,status]){
-  const desktop=mode==='desktop', mid=mode==='medium', live=status==='Live';
-  const creative=desktop && file==='olimpico';
-  const pair=desktop && !live && !creative;
-  const sideBySide=mid || creative;
-  const columns=desktop&&!creative?(pair?2:3):1;
+function projectLayout(mode,width,row,[,,copy]){
+  const desktop=mode==='desktop', sideBySide=mode==='medium', creative=row===creativeProjects;
+  const columns=desktop?row.length:1;
   const w=(width-(columns-1)*columnGap)/columns;
-  const imageW=creative?396:mid?172:w;
+  const imageW=sideBySide?172:w;
   const px=sideBySide?imageW+compactPadding:compactPadding;
-  const titleY=sideBySide?compactPadding+22:desktop?116:80;
+  const bannerHeight=desktop?(creative?166:106):(creative?136:94);
+  const titleY=sideBySide?compactPadding+22:bannerHeight+(desktop?10:-14);
   const available=w-px-compactPadding, size=desktop?13.8:14.4;
   const rows=wrap(copy,available,size);
   const textY=titleY+28, leading=20, footerHeight=48;
   const height=textY+(rows.split('|').length-1)*leading+compactPadding+footerHeight;
-  return {desktop,mid,live,creative,pair,sideBySide,w,imageW,px,titleY,available,size,rows,textY,leading,footerHeight,height};
+  return {desktop,sideBySide,w,imageW,bannerHeight,px,titleY,available,size,rows,textY,leading,footerHeight,height};
 }
 
-async function project(mode,width,data){
+async function project(mode,row,data,layout,h){
   const [file,name,,tech,status]=data;
-  const layout=projectLayout(mode,width,data);
-  const {desktop,mid,live,creative,pair,sideBySide,w,imageW,px,titleY,available,size,rows,textY,leading,footerHeight}=layout;
-  const row=projects.filter(([key,,,,state])=>file==='olimpico'?key===file:key!=='olimpico'&&state===status);
-  const h=Math.max(...row.map(entry=>projectLayout(mode,width,entry).height));
-  const imageH=sideBySide?h:desktop?106:94;
-  const saturation=({assethangar:.48,olimpico:.84,nicoblocks:.6})[file] ?? .75;
-  const background=pair&&file==='assethangar'?'assethangar-wide':file;
+  const {desktop,sideBySide,w,imageW,px,titleY,available,size,rows,textY,leading,footerHeight}=layout;
+  const live=status==='Live', linked=live || status==='Coming soon';
+  const imageH=sideBySide?h:layout.bannerHeight;
+  const saturation=({assethangar:.48,olimpico:.84,railworks:.95,nicoblocks:.6})[file] ?? .75;
+  const background=desktop&&file==='assethangar'?'assethangar-wide':file;
   let s=await photo(background,0,0,imageW,imageH,saturation,file==='montreal'?1.32:.9);
-  s+=gradient('image',sideBySide?[[0,base,.03],[.68,base,.03],[1,base,1]]:
-    [[0,base,desktop?.08:.32],[.4,base,desktop?.12:.57],[1,base,1]],sideBySide);
+  const fade=sideBySide?[[0,base,.03],[.68,base,.03],[1,base,1]]:
+    row===creativeProjects?[[0,base,.04],[.57,base,.08],[desktop?1:.87,base,1]]:
+    [[0,base,desktop?.08:.32],[.4,base,desktop?.12:.57],[1,base,1]];
+  s+=gradient('image',fade,sideBySide);
   s+=rect(0,0,imageW,imageH,'url(#image)');
-  const badgeWidth=live ? 49 : desktop ? 100 : 115, left=w-compactPadding-badgeWidth;
-  const titleMax=creative?23:mid?21:19.5, titleWidth=left-px-tileGap;
+  // Narrow the development pill on phones before shrinking a long title below 18px.
+  const badgeMax=Math.floor(available-tileGap-measure(name,18,650,-.53));
+  const badgeWidth=live ? 49 : Math.min(desktop?100:115,badgeMax);
+  const badgeSize=linked && !live ? 10.4 : 10.8;
+  if(badgeWidth<measure(status,badgeSize,530)+(linked?26:12)) throw Error('Status too wide: '+name);
+  const left=w-compactPadding-badgeWidth;
+  const titleMax=sideBySide?21:19.5, titleWidth=left-px-tileGap;
   let titleSize=titleMax;
   while(measure(name,titleSize,650,-.53)>titleWidth) titleSize-=.25;
   if(titleSize<18) throw Error('Title overlaps status: '+name);
   s+=text(name,px,titleY,titleSize,white,650,-.53);
   s+=rect(left,titleY-18,badgeWidth,22,live?'#103326':'#1c2733',11,live?'#286848':'#334252');
-  const ink=live?'#80e8ac':body;
-  s+=text(status,left+badgeWidth/2-(live?7:0),titleY-3,10.8,ink,530,0,'center');
-  if(live) s+=icon('arrow',left+30,titleY-14,14,ink);
+  const ink=live?'#80e8ac':linked?blue:body;
+  s+=text(status,left+badgeWidth/2-(linked?7:0),titleY-3,badgeSize,ink,530,0,'center');
+  if(linked) s+=icon('arrow',left+badgeWidth-19,titleY-14,14,ink);
   s+=lines(rows,px,textY,available,size,leading,body,430);
   s+=rule(px,h-footerHeight,available);
   const techSize=desktop?11.5:12.3;
-  const footer=creative?tech+' · Python · FFmpeg':tech;
+  const footer=desktop&&file==='olimpico'?tech+' · Python · FFmpeg':tech;
   if(measure(footer,techSize,'mono',-.09)>available) throw Error('Stack exceeds card width: '+name);
   s+=text(footer,px,h-compactPadding,techSize,blue,'mono',-.09);
   const hasNeighbor=row.at(-1)[0]!==file;
   await save(`${file}-${mode}`,w,h,s,{
     rightGap:desktop&&hasNeighbor?columnGap:0,
-    bottomGap:(live&&file!=='olimpico')||(!desktop&&hasNeighbor)?imageRowPadding:0
+    bottomGap:row===liveSoftware||(!desktop&&hasNeighbor)?imageRowPadding:0
   });
 }
 // The technology marks are bundled locally for deterministic GitHub cards.
@@ -454,7 +470,11 @@ await prepareMarks();
 for(const [mode,w] of Object.entries(widths)){
   await heading(mode,w);
   await flagship(mode,w);
-  for(const data of projects) await project(mode,w,data);
+  for(const row of projectRows){
+    const layouts=row.map(data=>projectLayout(mode,w,row,data));
+    const height=Math.max(...layouts.map(layout=>layout.height));
+    for(const [i,data] of row.entries()) await project(mode,row,data,layouts[i],height);
+  }
   await stack('stack',coreStack,mode,w);
   await stack('project_tools',projectTools,mode,w);
 }
@@ -466,7 +486,7 @@ const descriptions={
   stack:describeStack(coreStack),
   project_tools:describeStack(projectTools)
 };
-for(const [file,name,copy,tech,status] of projects) {
+for(const [file,name,copy,tech,status] of projectRows.flat()) {
   const title=status==='Live' ? name+' (live project)' : name+', '+status.toLowerCase();
   descriptions[file]=title+'. '+copy+' '+tech.split(/\s+·\s+/).join(', ')+(file==='olimpico'?', Python, FFmpeg':'')+'.';
 }

@@ -40,15 +40,15 @@
 
 <h3><picture><source media="(min-width: 1152px) and (prefers-color-scheme: dark)" srcset="assets/refined/heading-creative-desktop-dark.svg"><source media="(min-width: 1152px)" srcset="assets/refined/heading-creative-desktop-light.svg"><source media="(min-width: 534px) and (prefers-color-scheme: dark)" srcset="assets/refined/heading-creative-medium-dark.svg"><source media="(min-width: 534px)" srcset="assets/refined/heading-creative-medium-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/refined/heading-creative-mobile-dark.svg"><img src="assets/refined/heading-creative-mobile-light.svg" width="100%" alt="03 Creative Technology"></picture></h3>
 
-<p>
-  <a href="https://cafeolimpico.mkultradev.app/">
-  <picture>
-    <source media="(min-width: 1152px)" srcset="assets/refined/olimpico-desktop.webp">
-    <source media="(min-width: 534px)" srcset="assets/refined/olimpico-medium.webp">
-    <img src="assets/refined/olimpico-phone.webp" width="100%" alt="Café Olimpico (live project). Interactive 3D diorama of Café Olimpico in Montréal’s Mile End, featuring a guided café tour covering the interior, terrace and surrounding streets. Includes dynamic lighting, simulated snowfall, street traffic and a jazzy soundtrack. TypeScript, Three.js, WebGL 2, Python, FFmpeg.">
-  </picture>
-  </a>
-</p>
+<p align="center"><a
+  href="https://cafeolimpico.mkultradev.app/"><picture><source
+  media="(min-width: 1152px)" width="50.70%" srcset="assets/refined/olimpico-desktop.webp"><source
+  media="(min-width: 534px)" srcset="assets/refined/olimpico-medium.webp"><img
+  src="assets/refined/olimpico-phone.webp" width="100%" alt="Café Olimpico (live project). Interactive 3D diorama of Café Olimpico in Montréal’s Mile End, featuring a guided café tour covering the interior, terrace and surrounding streets. Includes dynamic lighting, simulated snowfall, street traffic and a jazzy soundtrack. TypeScript, Three.js, WebGL 2, Python, FFmpeg."></picture></a><a
+  href="https://railworks.mkultradev.app/"><picture><source
+  media="(min-width: 1152px)" width="49.28%" srcset="assets/refined/railworks-desktop.webp"><source
+  media="(min-width: 534px)" srcset="assets/refined/railworks-medium.webp"><img
+  src="assets/refined/railworks-phone.webp" width="100%" alt="Worldscale Railworks, coming soon. 3D model railway simulator with 11 layouts. Drive an express train across Switzerland’s Landwasser Viaduct or haul freight through Canada’s Spiral Tunnels. Build your own railway with sculpted terrain, bridges and working signals. TypeScript, Three.js, WebGL 2, Vite."></picture></a></p>
 
 <h3><picture><source media="(min-width: 1152px) and (prefers-color-scheme: dark)" srcset="assets/refined/heading-technology-desktop-dark.svg"><source media="(min-width: 1152px)" srcset="assets/refined/heading-technology-desktop-light.svg"><source media="(min-width: 534px) and (prefers-color-scheme: dark)" srcset="assets/refined/heading-technology-medium-dark.svg"><source media="(min-width: 534px)" srcset="assets/refined/heading-technology-medium-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/refined/heading-technology-mobile-dark.svg"><img src="assets/refined/heading-technology-mobile-light.svg" width="100%" alt="04 Core Technology Stack"></picture></h3>
 

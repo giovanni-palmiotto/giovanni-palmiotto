@@ -90,22 +90,22 @@ function gradient(id,colors,across=true){
     colors.map(([offset,color,alpha=1])=>`<stop offset="${offset}" stop-color="${color}" stop-opacity="${alpha}"/>`).join('')+`</linearGradient>`;
 }
 async function photo(name,x,y,w,h,saturation=.72,brightness=.9){
-  const source=sharp(path.join(root,'assets/backgrounds',name+'.jpg'));
+  const source=sharp(path.join(root,'assets/backgrounds',name+(name==='worldscale_railworks'?'.png':'.jpg')));
   // Center the portrait crop on the cab, which sits left of the panorama's midpoint.
   if(name==='worldscale_railworks' && w<h){
     const {width,height}=await source.metadata();
     source.extract({left:0,top:0,width:Math.round(width*.78),height});
   }
   const position=name==='worldscale_railworks' && w>h?'north':'centre';
-  const jpeg=await source.resize(w*2,h*2,{position}).modulate({saturation,brightness}).jpeg({quality:94}).toBuffer();
-  return `<image x="${x}" y="${y}" width="${w}" height="${h}" href="data:image/jpeg;base64,${jpeg.toString('base64')}"/>`;
+  const png=await source.resize(w*2,h*2,{position}).modulate({saturation,brightness}).png().toBuffer();
+  return `<image x="${x}" y="${y}" width="${w}" height="${h}" href="data:image/png;base64,${png.toString('base64')}"/>`;
 }
 async function save(name,w,h,content,{separate=false,rightGap=0,bottomGap=0}={}){
   const canvasWidth=w+rightGap, canvasHeight=h+bottomGap;
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${canvasWidth*2}" height="${canvasHeight*2}" viewBox="0 0 ${canvasWidth} ${canvasHeight}">
     <clipPath id="frame">${rect(0,0,w,h,'white',cardRadius)}</clipPath>
     ${separate?content:`<g clip-path="url(#frame)">${rect(0,0,w,h,base)}${content}</g>${border(0,0,w,h,cardRadius)}`}</svg>`;
-  await sharp(Buffer.from(svg)).webp({quality:94,smartSubsample:true,effort:5}).toFile(path.join(output,name+'.webp'));
+  await sharp(Buffer.from(svg)).webp({lossless:true,exact:true,effort:6}).toFile(path.join(output,name+'.webp'));
 }
 // Find balanced, font-measured lines without one- or two-word fragments.
 function wrap(copy,width,size,weight=430) {

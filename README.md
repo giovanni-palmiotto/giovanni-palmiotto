@@ -6,8 +6,6 @@
   </picture></a>
 </p>
 
-<h3><picture><source media="(min-width: 1152px) and (prefers-color-scheme: dark)" srcset="assets/refined/heading-featured-desktop-dark.svg"><source media="(min-width: 1152px)" srcset="assets/refined/heading-featured-desktop-light.svg"><source media="(min-width: 534px) and (prefers-color-scheme: dark)" srcset="assets/refined/heading-featured-medium-dark.svg"><source media="(min-width: 534px)" srcset="assets/refined/heading-featured-medium-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/refined/heading-featured-mobile-dark.svg"><img src="assets/refined/heading-featured-mobile-light.svg" width="100%" alt="01 Flagship Project"></picture></h3>
-
 <p>
   <a href="https://clinicflow-ai.dev/"><picture>
     <source media="(min-width: 1152px)" srcset="assets/refined/clinicflow-desktop.webp">
@@ -16,7 +14,7 @@
   </picture></a>
 </p>
 
-<h3><picture><source media="(min-width: 1152px) and (prefers-color-scheme: dark)" srcset="assets/refined/heading-additional-desktop-dark.svg"><source media="(min-width: 1152px)" srcset="assets/refined/heading-additional-desktop-light.svg"><source media="(min-width: 534px) and (prefers-color-scheme: dark)" srcset="assets/refined/heading-additional-medium-dark.svg"><source media="(min-width: 534px)" srcset="assets/refined/heading-additional-medium-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/refined/heading-additional-mobile-dark.svg"><img src="assets/refined/heading-additional-mobile-light.svg" width="100%" alt="02 Software Projects"></picture></h3>
+### Selected Work
 
 <p align="center"><a
   href="https://montreallive.mkultradev.app/"><picture><source
@@ -38,7 +36,7 @@
   media="(min-width: 534px)" srcset="assets/refined/tether-medium.webp"><img
   src="assets/refined/tether-phone.webp" width="100%" alt="Tether, in development. Personal organizer for individuals with ADHD, featuring an interactive calendar, notes, appointment reminders, daily routines and recurring household tasks. AI breaks tasks into small steps and uses guided conversation to help users get started. C#, Blazor, .NET MAUI."></picture></p>
 
-<h3><picture><source media="(min-width: 1152px) and (prefers-color-scheme: dark)" srcset="assets/refined/heading-creative-desktop-dark.svg"><source media="(min-width: 1152px)" srcset="assets/refined/heading-creative-desktop-light.svg"><source media="(min-width: 534px) and (prefers-color-scheme: dark)" srcset="assets/refined/heading-creative-medium-dark.svg"><source media="(min-width: 534px)" srcset="assets/refined/heading-creative-medium-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/refined/heading-creative-mobile-dark.svg"><img src="assets/refined/heading-creative-mobile-light.svg" width="100%" alt="03 Creative Technology"></picture></h3>
+### Interactive 3D
 
 <p align="center"><a
   href="https://cafeolimpico.mkultradev.app/"><picture><source
@@ -50,7 +48,7 @@
   media="(min-width: 534px)" srcset="assets/refined/worldscale_railworks-medium.webp"><img
   src="assets/refined/worldscale_railworks-phone.webp" width="100%" alt="Worldscale Railworks (live project). 3D model railway simulator with 11 layouts. Drive an express train across Switzerland’s Landwasser Viaduct or haul freight through Canada’s Spiral Tunnels. Build your own railway with sculpted terrain, bridges and working signals. TypeScript, Three.js, WebGL 2, Vite."></picture></a></p>
 
-<h3><picture><source media="(min-width: 1152px) and (prefers-color-scheme: dark)" srcset="assets/refined/heading-technology-desktop-dark.svg"><source media="(min-width: 1152px)" srcset="assets/refined/heading-technology-desktop-light.svg"><source media="(min-width: 534px) and (prefers-color-scheme: dark)" srcset="assets/refined/heading-technology-medium-dark.svg"><source media="(min-width: 534px)" srcset="assets/refined/heading-technology-medium-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/refined/heading-technology-mobile-dark.svg"><img src="assets/refined/heading-technology-mobile-light.svg" width="100%" alt="04 Core Technology Stack"></picture></h3>
+### Tech Stack
 
 <p>
   <picture>
@@ -59,8 +57,6 @@
     <img src="assets/refined/stack-phone.webp" width="100%" alt="Backend &amp; data. Microsoft .NET, C#, ASP.NET Core, Microsoft SQL Server, SSIS, Microsoft EF Core. Web &amp; desktop. Blazor, Syncfusion, TypeScript, JavaScript, Microsoft WPF. AI development tools. OpenAI Codex, Anthropic Claude Code, Google Gemini.">
   </picture>
 </p>
-
-<h3><picture><source media="(min-width: 1152px) and (prefers-color-scheme: dark)" srcset="assets/refined/heading-project-tools-desktop-dark.svg"><source media="(min-width: 1152px)" srcset="assets/refined/heading-project-tools-desktop-light.svg"><source media="(min-width: 534px) and (prefers-color-scheme: dark)" srcset="assets/refined/heading-project-tools-medium-dark.svg"><source media="(min-width: 534px)" srcset="assets/refined/heading-project-tools-medium-light.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/refined/heading-project-tools-mobile-dark.svg"><img src="assets/refined/heading-project-tools-mobile-light.svg" width="100%" alt="05 Project Tools"></picture></h3>
 
 <p>
   <picture>

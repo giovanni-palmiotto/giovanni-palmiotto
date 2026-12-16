@@ -1,46 +1,48 @@
+<!-- Adjacent pictures in each block share the gutters built into the card artwork. -->
 <p>
   <a href="https://www.linkedin.com/in/giovanni-palmiotto"><picture>
     <source media="(min-width: 1152px)" srcset="assets/refined/intro-desktop.webp">
     <source media="(min-width: 534px)" srcset="assets/refined/intro-medium.webp">
-    <img src="assets/refined/intro-phone.webp" width="100%" alt="View the LinkedIn profile of Giovanni Palmiotto, Senior Full Stack .NET Developer &amp; Data Engineer contact giovanni.palmiotto@outlook.com. 15+ years developing practice management platforms, clinical applications, and data integration systems for healthcare. AI and data for the greater good.">
+    <img align="top" src="assets/refined/intro-phone.webp" width="100%" alt="View the LinkedIn profile of Giovanni Palmiotto, Senior Full Stack .NET Developer &amp; Data Engineer. 15+ years developing practice management platforms, clinical applications, and data integration systems for healthcare. AI and data for the greater good.">
   </picture></a>
-</p>
-
-<p>
   <a href="https://clinicflow-ai.dev/"><picture>
     <source media="(min-width: 1152px)" srcset="assets/refined/clinicflow-desktop.webp">
     <source media="(min-width: 534px)" srcset="assets/refined/clinicflow-medium.webp">
-    <img src="assets/refined/clinicflow-phone.webp" width="100%" alt="ClinicFlow-AI. Independently architected, designed and developed practice management and EMR platform integrating scheduling, clinical charting, billing, analytics and patient records. Features 15+ AI capabilities, including dictation-to-SOAP note conversion, patient summaries, medical image analysis, prescribing checks, diagnosis coding (ICD-10-CA), claim readiness assessment, document summarization and follow-up recommendations. AI Scribe. Converts clinical dictation into structured SOAP notes. Medical Imaging AI. Analyzes X-rays, highlights findings and drafts imaging reports. Clinical Decision Support. Screens for drug interactions and allergies, with prescribing recommendations. Patient Summaries. Summarizes diagnoses, medications, allergies and recent encounters before each visit. C#, .NET, Blazor, EF Core, SQL Server.">
+    <img align="top" src="assets/refined/clinicflow-phone.webp" width="100%" alt="ClinicFlow-AI (live project). Independently architected, designed and developed practice management and EMR platform integrating scheduling, clinical charting, billing, analytics and patient records. Features 15+ AI capabilities, including dictation-to-SOAP note conversion, patient summaries, medical image analysis, prescribing checks, diagnosis coding (ICD-10-CA), claim readiness assessment, document summarization and follow-up recommendations. AI Scribe. Converts clinical dictation into SOAP notes. Medical Imaging AI. Analyzes X-rays, highlights findings and drafts imaging reports. Clinical Decision Support. Screens for drug interactions and allergies, with prescribing recommendations. Patient Summaries. Summarizes diagnoses, medications, allergies and recent encounters before each visit. C#, .NET, Blazor, EF Core, SQL Server. EMR, Applied AI.">
   </picture></a>
 </p>
 
 ### Selected Work
 
-<p align="center"><a
+<p>
+<a
   href="https://montreallive.mkultradev.app/"><picture><source
   media="(min-width: 1152px)" width="33.80%" srcset="assets/refined/montreal-desktop.webp"><source
-  media="(min-width: 534px)" srcset="assets/refined/montreal-medium.webp"><img
-  src="assets/refined/montreal-phone.webp" width="100%" alt="Montréal Live (live project). Live interactive 3D map of Montréal featuring STM bus routes, métro lines, service status and upcoming arrivals. Includes BIXI availability, roadwork, power outages, skating conditions, weather, air quality, snow removal, parking, towing and city notices. TypeScript, Google Maps, GIS."></picture></a><a
+  media="(min-width: 534px)" srcset="assets/refined/montreal-medium.webp"><img align="top"
+  src="assets/refined/montreal-phone.webp" width="100%" alt="Montréal Live (live project). Live interactive 3D map of Montréal with STM routes and service status, BIXI availability, roadwork, weather, power outages, skating conditions, snow removal updates, towing and city notices. TypeScript, Google Maps, GIS."></picture></a><a
   href="https://patinlibremtl.mkultradev.app/"><picture><source
   media="(min-width: 1152px)" width="33.80%" srcset="assets/refined/patinlibre-desktop.webp"><source
-  media="(min-width: 534px)" srcset="assets/refined/patinlibre-medium.webp"><img
-  src="assets/refined/patinlibre-phone.webp" width="100%" alt="Patin Libre Montréal (live project). Live public skating guide consolidating schedules from La Ville de Montréal’s individual arena websites. Includes search filters by borough, arena, date and time, along with outdoor rink conditions, admission fees, closures and municipal notices. C#, ASP.NET Core, JavaScript."></picture></a><a
+  media="(min-width: 534px)" srcset="assets/refined/patinlibre-medium.webp"><img align="top"
+  src="assets/refined/patinlibre-phone.webp" width="100%" alt="Patin Libre Montréal (live project). Live public skating guide consolidating schedules from La Ville de Montréal’s individual arena websites. Includes searching by arena or borough and viewing outdoor rink conditions. C#, ASP.NET Core, JavaScript."></picture></a><a
   href="https://nicoblocks.mkultradev.app/"><picture><source
   media="(min-width: 1152px)" width="32.38%" srcset="assets/refined/nicoblocks-desktop.webp"><source
-  media="(min-width: 534px)" srcset="assets/refined/nicoblocks-medium.webp"><img
-  src="assets/refined/nicoblocks-phone.webp" width="100%" alt="NicoBlocks (live project). 3D STEM game for children ages 7–12 featuring LEGO™-style interlocking building blocks, electrical circuits, lights and motors. Includes guided challenges exploring mechanical and electrical principles through hands-on experimentation. Three.js, Rapier, WebGL, Vite."></picture></a></p>
+  media="(min-width: 534px)" srcset="assets/refined/nicoblocks-medium.webp"><img align="top"
+  src="assets/refined/nicoblocks-phone.webp" width="100%" alt="NicoBlocks (live project). 3D STEM game for children (7–12) with LEGO™-style building blocks. Explores mechanical and electrical principles through guided, hands-on challenges. Three.js, Rapier, WebGL, Vite."></picture></a>
+</p>
 
 ### Interactive 3D
 
-<p align="center"><a
+<p>
+<a
   href="https://cafeolimpico.mkultradev.app/"><picture><source
   media="(min-width: 1152px)" width="50.70%" srcset="assets/refined/olimpico-desktop.webp"><source
-  media="(min-width: 534px)" srcset="assets/refined/olimpico-medium.webp"><img
-  src="assets/refined/olimpico-phone.webp" width="100%" alt="Café Olimpico (live project). Interactive 3D diorama of Café Olimpico in Montréal’s Mile End, featuring a guided café tour covering the interior, terrace and surrounding streets. Includes dynamic lighting, simulated snowfall, street traffic and a jazzy soundtrack. TypeScript, Three.js, WebGL 2, Python, FFmpeg."></picture></a><a
+  media="(min-width: 534px)" srcset="assets/refined/olimpico-medium.webp"><img align="top"
+  src="assets/refined/olimpico-phone.webp" width="100%" alt="Café Olimpico (live project). Interactive 3D diorama of Café Olimpico in Montreal’s Mile End. Take a guided tour, create a personalized postcard and watch the winning kick from the 2006 World Cup final. TypeScript, Three.js, WebGL 2, Python, FFmpeg."></picture></a><a
   href="https://railworks.mkultradev.app/"><picture><source
   media="(min-width: 1152px)" width="49.28%" srcset="assets/refined/worldscale_railworks-desktop.webp"><source
-  media="(min-width: 534px)" srcset="assets/refined/worldscale_railworks-medium.webp"><img
-  src="assets/refined/worldscale_railworks-phone.webp" width="100%" alt="Worldscale Railworks (live project). 3D model railway simulator with 11 layouts. Drive an express train across Switzerland’s Landwasser Viaduct or haul freight through Canada’s Spiral Tunnels. Build your own railway with sculpted terrain, bridges and working signals. TypeScript, Three.js, WebGL 2, Vite."></picture></a></p>
+  media="(min-width: 534px)" srcset="assets/refined/worldscale_railworks-medium.webp"><img align="top"
+  src="assets/refined/worldscale_railworks-phone.webp" width="100%" alt="Worldscale Railworks (live project). Immersive 3D model railway simulator with 14 beautifully crafted layouts featuring real-world routes. Design custom railways, sculpt terrain, assemble trains and watch it all come to life. TypeScript, Three.js, WebGL 2, Vite."></picture></a>
+</p>
 
 ### Tech Stack
 
@@ -48,14 +50,6 @@
   <picture>
     <source media="(min-width: 1152px)" srcset="assets/refined/stack-desktop.webp">
     <source media="(min-width: 534px)" srcset="assets/refined/stack-medium.webp">
-    <img src="assets/refined/stack-phone.webp" width="100%" alt="Backend &amp; data. Microsoft .NET, C#, ASP.NET Core, Microsoft SQL Server, SSIS, Microsoft EF Core. Web &amp; desktop. Blazor, Syncfusion, TypeScript, JavaScript, Microsoft WPF. AI development tools. OpenAI Codex, Anthropic Claude Code, Google Gemini.">
-  </picture>
-</p>
-
-<p>
-  <picture>
-    <source media="(min-width: 1152px)" srcset="assets/refined/project_tools-desktop.webp">
-    <source media="(min-width: 534px)" srcset="assets/refined/project_tools-medium.webp">
-    <img src="assets/refined/project_tools-phone.webp" width="100%" alt="Data &amp; integration. Node.js, SQLite, WebSockets, Python, NumPy, SciPy, AngleSharp, Beautiful Soup, Google Maps, GTFS Realtime, GIS, Proj4, MCP, OpenIddict, Microsoft.Extensions.AI. 3D, mobile &amp; testing. Blender, FFmpeg, Three.js, WebGL, Rapier, Vite, Microsoft .NET MAUI, xUnit, Vitest, Playwright. Clinical imaging. PyTorch, OpenVINO, FastAPI, Cornerstone3D, DICOM, fo-dicom, pydicom.">
+    <img align="top" src="assets/refined/stack-phone.webp" width="100%" alt="Backend. Microsoft .NET, C#, ASP.NET Core, Microsoft SQL Server, SSIS, Microsoft EF Core. Frontend. Blazor, Syncfusion, TypeScript, JavaScript, Microsoft WPF. AI Tools. OpenAI Codex, Anthropic Claude Code, Google AI Studio, Antigravity.">
   </picture>
 </p>

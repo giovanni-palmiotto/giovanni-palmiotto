@@ -148,15 +148,11 @@ const liveSoftware=[
 ["patinlibre","Patin Libre Montréal","Live public skating guide consolidating schedules from La Ville de Montréal’s individual arena websites. Includes search filters by borough, arena, date and time, along with outdoor rink conditions, admission fees, closures and municipal notices.","C#  ·  ASP.NET Core  ·  JavaScript","Live"],
 ["nicoblocks","NicoBlocks","3D STEM game for children ages 7–12 featuring LEGO™-style interlocking building blocks, electrical circuits, lights and motors. Includes guided challenges exploring mechanical and electrical principles through hands-on experimentation.","Three.js · Rapier · WebGL · Vite","Live"],
 ];
-const upcomingSoftware=[
-["assethangar","Asset Hangar","Digital asset manager for Blender and Unreal Engine that organizes 3D models, textures and audio files in a searchable local library. Includes interactive previews, duplicate detection, batch renaming, usage history and AI-assisted imports.","C#  ·  Blazor Hybrid  ·  SQLite","In development"],
-["tether","Tether","Personal organizer for individuals with ADHD, featuring an interactive calendar, notes, appointment reminders, daily routines and recurring household tasks. AI breaks tasks into small steps and uses guided conversation to help users get started.","C#  ·  Blazor  ·  .NET MAUI","In development"],
-];
 const creativeProjects=[
 ["olimpico","Café Olimpico","Interactive 3D diorama of Café Olimpico in Montréal’s Mile End, featuring a guided café tour covering the interior, terrace and surrounding streets. Includes dynamic lighting, simulated snowfall, street traffic and a jazzy soundtrack.","TypeScript · Three.js · WebGL 2","Live"],
 ["worldscale_railworks","Worldscale Railworks","3D model railway simulator with 11 layouts. Drive an express train across Switzerland’s Landwasser Viaduct or haul freight through Canada’s Spiral Tunnels. Build your own railway with sculpted terrain, bridges and working signals.","TypeScript · Three.js · WebGL 2 · Vite","Live"]
 ];
-const projectRows=[liveSoftware,upcomingSoftware,creativeProjects];
+const projectRows=[liveSoftware,creativeProjects];
 const coreStack = [
   {
     title: 'Backend & data',
@@ -338,9 +334,8 @@ async function project(mode,row,data,layout,h){
   const {desktop,sideBySide,w,imageW,px,titleY,available,size,rows,textY,leading,footerHeight}=layout;
   const live=status==='Live';
   const imageH=sideBySide?h:layout.bannerHeight;
-  const saturation=({assethangar:.48,olimpico:.84,worldscale_railworks:.95,nicoblocks:.6})[file] ?? .75;
-  const background=desktop&&file==='assethangar'?'assethangar-wide':file;
-  let s=await photo(background,0,0,imageW,imageH,saturation,file==='montreal'?1.32:.9);
+  const saturation=({olimpico:.84,worldscale_railworks:.95,nicoblocks:.6})[file] ?? .75;
+  let s=await photo(file,0,0,imageW,imageH,saturation,file==='montreal'?1.32:.9);
   const fade=sideBySide?[[0,base,.03],[.68,base,.03],[1,base,1]]:
     row===creativeProjects?[[0,base,.04],[.57,base,.08],[desktop?1:.87,base,1]]:
     [[0,base,desktop?.08:.32],[.4,base,desktop?.12:.57],[1,base,1]];
@@ -370,7 +365,7 @@ async function project(mode,row,data,layout,h){
   const hasNeighbor=row.at(-1)[0]!==file;
   await save(`${file}-${mode}`,w,h,s,{
     rightGap:desktop&&hasNeighbor?columnGap:0,
-    bottomGap:row===liveSoftware||(!desktop&&hasNeighbor)?imageRowPadding:0
+    bottomGap:!desktop&&hasNeighbor?imageRowPadding:0
   });
 }
 // The technology marks are bundled locally for deterministic GitHub cards.

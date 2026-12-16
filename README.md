@@ -28,13 +28,7 @@
   href="https://nicoblocks.mkultradev.app/"><picture><source
   media="(min-width: 1152px)" width="32.38%" srcset="assets/refined/nicoblocks-desktop.webp"><source
   media="(min-width: 534px)" srcset="assets/refined/nicoblocks-medium.webp"><img
-  src="assets/refined/nicoblocks-phone.webp" width="100%" alt="NicoBlocks (live project). 3D STEM game for children ages 7–12 featuring LEGO™-style interlocking building blocks, electrical circuits, lights and motors. Includes guided challenges exploring mechanical and electrical principles through hands-on experimentation. Three.js, Rapier, WebGL, Vite."></picture></a><br><picture><source
-  media="(min-width: 1152px)" width="50.70%" srcset="assets/refined/assethangar-desktop.webp"><source
-  media="(min-width: 534px)" srcset="assets/refined/assethangar-medium.webp"><img
-  src="assets/refined/assethangar-phone.webp" width="100%" alt="Asset Hangar, in development. Digital asset manager for Blender and Unreal Engine that organizes 3D models, textures and audio files in a searchable local library. Includes interactive previews, duplicate detection, batch renaming, usage history and AI-assisted imports. C#, Blazor Hybrid, SQLite."></picture><picture><source
-  media="(min-width: 1152px)" width="49.28%" srcset="assets/refined/tether-desktop.webp"><source
-  media="(min-width: 534px)" srcset="assets/refined/tether-medium.webp"><img
-  src="assets/refined/tether-phone.webp" width="100%" alt="Tether, in development. Personal organizer for individuals with ADHD, featuring an interactive calendar, notes, appointment reminders, daily routines and recurring household tasks. AI breaks tasks into small steps and uses guided conversation to help users get started. C#, Blazor, .NET MAUI."></picture></p>
+  src="assets/refined/nicoblocks-phone.webp" width="100%" alt="NicoBlocks (live project). 3D STEM game for children ages 7–12 featuring LEGO™-style interlocking building blocks, electrical circuits, lights and motors. Includes guided challenges exploring mechanical and electrical principles through hands-on experimentation. Three.js, Rapier, WebGL, Vite."></picture></a></p>
 
 ### Interactive 3D
 

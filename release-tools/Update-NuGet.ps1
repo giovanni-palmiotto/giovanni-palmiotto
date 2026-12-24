@@ -27,7 +27,19 @@ $document = [Xml.XmlDocument]::new()
 $document.PreserveWhitespace = $true
 $document.Load((Resolve-Path -LiteralPath $matrix).Path)
 $changed = $false
-foreach ($package in $document.SelectNodes('/Project/ItemGroup/PackageVersion')) {
+$packages = $document.SelectNodes('/Project/ItemGroup/PackageVersion')
+foreach ($pattern in 'OpenCvSharp4*','Whisper.net*') {
+    $group = @($packages | Where-Object { $_.GetAttribute('Include') -like $pattern })
+    $candidateVersions = @($group | ForEach-Object {
+        $id = $_.GetAttribute('Include')
+        if ($latest.ContainsKey($id)) { $latest[$id] } else { $_.GetAttribute('Version') }
+    } | Select-Object -Unique)
+    if ($candidateVersions.Count -gt 1) {
+        Write-Host "Waiting for matching releases for $pattern."
+        foreach ($member in $group) { $latest.Remove($member.GetAttribute('Include')) }
+    }
+}
+foreach ($package in $packages) {
     $id = $package.GetAttribute('Include')
     $current = $package.GetAttribute('Version')
     if (!$latest.ContainsKey($id)) { continue }

@@ -62,9 +62,9 @@
 <p>
 <a
   href="https://railworks.mkultradev.app/"><picture><source
-  media="(min-width: 1152px)" width="33.80%" srcset="assets/refined/worldscale_railworks-desktop.webp"><source
-  media="(min-width: 534px)" srcset="assets/refined/worldscale_railworks-medium.webp"><img align="top"
-  src="assets/refined/worldscale_railworks-phone.webp" width="100%" alt="Worldscale Railworks (live project). Immersive 3D model railway simulator with 14 beautifully crafted layouts featuring real-world routes. Design custom railways, sculpt terrain, assemble trains and watch it all come to life. TypeScript, Three.js, WebGL 2, Vite."></picture></a><a
+  media="(min-width: 1152px)" width="33.80%" srcset="assets/refined/worldscale-railworks-desktop.webp"><source
+  media="(min-width: 534px)" srcset="assets/refined/worldscale-railworks-medium.webp"><img align="top"
+  src="assets/refined/worldscale-railworks-phone.webp" width="100%" alt="Worldscale Railworks (live project). Immersive 3D model railway simulator with 14 beautifully crafted layouts featuring real-world routes. Design custom railways, sculpt terrain, assemble trains and watch it all come to life. TypeScript, Three.js, WebGL 2, Vite."></picture></a><a
   href="https://famquest.mkultradev.app/"><picture><source
   media="(min-width: 1152px)" width="33.80%" srcset="assets/refined/famquest-desktop.webp"><source
   media="(min-width: 534px)" srcset="assets/refined/famquest-medium.webp"><img align="top"

@@ -29,3 +29,5 @@ The workflows check out `giovanni-palmiotto/giovanni-palmiotto` and record the t
 ## Project layout
 
 See the [.NET naming and folder guide](dotnet-layout.md) for project roles, test locations and the PowerShell layout check.
+
+See [web project layout](web-layout.md) and [asset naming](asset-naming.md) for frontend files, media, compatibility rules and the two PowerShell naming checks.

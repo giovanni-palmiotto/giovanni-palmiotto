@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { create } from 'fontkit';
 import woff2 from 'wawoff2';
 import sharp from 'sharp';
-import { cardInset, detailGap, gutter, rasterScale } from './profile_spacing.mjs';
-import { profileType } from './profile_type.mjs';
+import { cardInset, detailGap, gutter, rasterScale } from './profile-spacing.mjs';
+import { profileType } from './profile-type.mjs';
 const tools = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(process.argv[2] || path.join(tools, '..'));
 const output = path.join(root,'assets','refined');
@@ -104,7 +104,7 @@ function gradient(id,colors,across=true){
 }
 async function photo(name,x,y,w,h,saturation=.72,brightness=.9){
   const file=name==='famquest'?(w<h?'famquest-portrait.webp':'famquest.webp'):
-    name+(name==='worldscale_railworks'||name==='nicoblocks'?'.png':'.jpg');
+    name+(name==='worldscale-railworks'||name==='nicoblocks'?'.png':'.jpg');
   const source=sharp(path.join(root,'assets/backgrounds',file));
   // Keep the skyline, skaters and family in view when cropping wide banners.
   const focus=name==='famquest'?(w<h?.78:.81):w>h?({montreal:.70,patinlibre:.72})[name]:undefined;
@@ -115,11 +115,11 @@ async function photo(name,x,y,w,h,saturation=.72,brightness=.9){
     source.extract({left:0,top,width,height:cropHeight});
   }
   // Center the portrait crop on the cab, which sits left of the panorama's midpoint.
-  if(name==='worldscale_railworks' && w<h){
+  if(name==='worldscale-railworks' && w<h){
     const {width,height}=await source.metadata();
     source.extract({left:0,top:0,width:Math.round(width*.78),height});
   }
-  const position=name==='worldscale_railworks' && w>h?'north':'centre';
+  const position=name==='worldscale-railworks' && w>h?'north':'centre';
   const png=await source.resize(w*rasterScale,h*rasterScale,{position}).modulate({saturation,brightness}).png().toBuffer();
   return `<image x="${x}" y="${y}" width="${w}" height="${h}" href="data:image/png;base64,${png.toString('base64')}"/>`;
 }
@@ -180,7 +180,7 @@ const interactive3D=[
 ["olimpico","Café Olimpico","Interactive 3D diorama of Café Olimpico in Montreal’s Mile End. Take a guided tour, create a personalized postcard and watch the winning kick from the 2006 World Cup final.","TypeScript · Three.js · WebGL 2","Live"],
 ];
 const games=[
-["worldscale_railworks","Worldscale Railworks","Immersive 3D model railway simulator with 14 beautifully crafted layouts featuring real-world routes. Design custom railways, sculpt terrain, assemble trains and watch it all come to life.","TypeScript · Three.js · WebGL 2 · Vite","Live"],
+["worldscale-railworks","Worldscale Railworks","Immersive 3D model railway simulator with 14 beautifully crafted layouts featuring real-world routes. Design custom railways, sculpt terrain, assemble trains and watch it all come to life.","TypeScript · Three.js · WebGL 2 · Vite","Live"],
 ["famquest","FamQuest","Interactive collection of family games spanning arcade racing, sports, trivia and puzzles. Features customizable characters, personalized challenges and local and online multiplayer.","C# · .NET 10 · Blazor WebAssembly · JavaScript","Live"],
 ["nicoblocks","NicoBlocks","3D STEM game for children (7–12) with LEGO™-style building blocks. Explores mechanical and electrical principles through guided, hands-on challenges.","Three.js · Rapier · WebGL · Vite","Live"],
 ];
@@ -212,7 +212,7 @@ const coreStack = [
   }
 ];
 
-const linkedInBadge='data:image/png;base64,'+(await fs.readFile(path.join(root,'assets','LinkedIn-Credit','LinkedIn Credit - Midnight Teal Badge.png'))).toString('base64');
+const linkedInBadge='data:image/png;base64,'+(await fs.readFile(path.join(root,'assets','linkedin-credit','linkedin-credit-midnight-teal.png'))).toString('base64');
 
 // Match the card breakpoints while keeping section artwork transparent in both themes.
 const sections=[
@@ -373,7 +373,7 @@ async function project(mode,row,data,layout,h){
   const {compact,inset,desktop,sideBySide,w,imageW,px,titleY,available,rows,textY,footerHeight}=layout;
   const live=status==='Live';
   const imageH=sideBySide?h:layout.bannerHeight;
-  const saturation=({olimpico:.84,famquest:.93,worldscale_railworks:.95,nicoblocks:1})[file] ?? .75;
+  const saturation=({olimpico:.84,famquest:.93,'worldscale-railworks':.95,nicoblocks:1})[file] ?? .75;
   const brightness=({montreal:1.32,nicoblocks:1.03})[file] ?? .9;
   let s=await photo(file,0,0,imageW,imageH,saturation,brightness);
   const fade=sideBySide?[[0,base,.03],[.68,base,.03],[1,base,1]]:
@@ -522,7 +522,7 @@ for(const [file,name,copy,tech,status] of projectRows.flat()) {
 }
 const readme=path.join(root,'README.md');
 const current=await fs.readFile(readme,'utf8');
-const updated=current.replace(/(src="assets\/refined\/(\w+)-phone\.webp"[^>]*?\balt=")[^"]*"/g, (match,prefix,key)=>{
+const updated=current.replace(/(src="assets\/refined\/([\w-]+)-phone\.webp"[^>]*?\balt=")[^"]*"/g, (match,prefix,key)=>{
   if(!descriptions[key]) return match;
   return prefix+descriptions[key].replaceAll('&','&amp;').replaceAll('"','&quot;')+'"';
 });

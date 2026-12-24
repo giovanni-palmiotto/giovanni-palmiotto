@@ -81,12 +81,16 @@ try {
             'RightlyNamedAI' { & $dotnet test RightlyNamedAI.slnx -c Release --no-build --nologo }
             'InkTrace' {
                 $env:INKTRACE_CHECKS_DIR = Join-Path $work.FullName 'inktrace-checks'
-                & $dotnet run --project tests/InkTrace.Tests -c Release --no-build -- --extended --export
+                $checks = if (Test-Path -LiteralPath 'InkTrace.Tests/InkTrace.Tests.csproj') { 'InkTrace.Tests' }
+                          else { 'tests/InkTrace.Tests' }
+                & $dotnet run --project $checks -c Release --no-build -- --extended --export
             }
             'VideoScrubber' {
                 $sample = Join-Path $work.FullName 'test-pattern.mp4'
                 & (Join-Path $tool 'ffmpeg.exe') -v error -f lavfi -i 'testsrc2=size=320x240:rate=30:duration=6' -an -c:v libx264 -g 15 -pix_fmt yuv420p $sample
-                & $dotnet run --project tools/VideoScrubber.Verify -c Release --no-build -- --selftest $work.FullName $sample
+                $checks = if (Test-Path -LiteralPath 'VideoScrubber.Tests/VideoScrubber.Tests.csproj') { 'VideoScrubber.Tests' }
+                          else { 'tools/VideoScrubber.Verify' }
+                & $dotnet run --project $checks -c Release --no-build -- --selftest $work.FullName $sample
             }
             'TrueBeatsAI' {
                 $mp3 = Join-Path $work.FullName 'silence.mp3'

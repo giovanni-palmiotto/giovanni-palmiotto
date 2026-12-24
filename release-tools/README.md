@@ -25,3 +25,7 @@ Run standalone Python tools that call FFmpeg through `Invoke-WithFFmpeg.ps1`. Ch
 The .NET repositories pin direct versions centrally and commit the resolved lock files. The scheduled update workflow selects stable versions, regenerates the whole solution's locks, runs the common build and tests, and opens a pull request. Syncfusion's shared version property is reviewed separately against the applicable license. Release builds restore in locked mode and repeat validation before uploading ZIPs.
 
 The workflows check out `giovanni-palmiotto/giovanni-palmiotto` and record the tooling revision beside the release ZIPs. On GitHub, allow Actions to create pull requests in the .NET repositories, and add the existing Syncfusion key as the `SYNCFUSION_LICENSE_KEY` Actions secret for the RightlyNamedAI PDF tests. Use workflow dispatch or a `v*` tag to build release artifacts. GitHub Actions stores the ZIPs with the run.
+
+## Project layout
+
+See the [.NET naming and folder guide](dotnet-layout.md) for project roles, test locations and the PowerShell layout check.

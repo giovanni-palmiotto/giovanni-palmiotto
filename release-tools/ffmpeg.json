@@ -1,0 +1,19 @@
+{
+  "version": "9.1",
+  "build": "Gyan Full",
+  "license": "GPL-3.0",
+  "distribution": "https://www.gyan.dev/ffmpeg/builds/",
+  "source": "https://github.com/FFmpeg/FFmpeg/tree/74e4393595",
+  "platforms": {
+    "win-x64": {
+      "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip",
+      "sha256": "F9A83BE8F97B8989A223A15E4AF234ACCD0842BACF7C126AF5A3AAE759785E48",
+      "root": "ffmpeg-9.1-full_build",
+      "files": {
+        "bin/ffmpeg.exe": "3AB4A9C404504EBFF6662D6A48661DB952F88EE7FB7D5949A711CAD7A763B2CF",
+        "bin/ffprobe.exe": "FF181A5B52664AAE7A9F673C3A718440706B33511E8A3E38064FF4F21F1A7BED",
+        "LICENSE": "8CEB4B9EE5ADEDDE47B31E975C1D90C73AD27B6B165A1DCD80C7C545EB65B903"
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+<Project>
+  <PropertyGroup>
+    <AppDevReleaseTools Condition="'$(AppDevReleaseTools)' == ''">$(APPDEV_RELEASE_TOOLS)</AppDevReleaseTools>
+    <AppDevReleaseTools Condition="'$(AppDevReleaseTools)' == ''">$(MSBuildProjectDirectory)/../../giovanni-palmiotto/release-tools</AppDevReleaseTools>
+    <_FFmpegStage>$(MSBuildProjectDirectory)/../artifacts/ffmpeg/$(MSBuildProjectName)</_FFmpegStage>
+    <_FFmpegProbeOnly Condition="'$(AppDevFFmpeg)' == 'probe'">-ProbeOnly</_FFmpegProbeOnly>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(_FFmpegStage)/ffmpeg.exe" Condition="'$(AppDevFFmpeg)' == 'pair'"
+          Link="ffmpeg/ffmpeg.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="$(_FFmpegStage)/ffprobe.exe;$(_FFmpegStage)/FFmpeg-LICENSE.txt;$(_FFmpegStage)/ffmpeg.json"
+          Link="ffmpeg/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+  <Target Name="ProvisionAppDevFFmpeg" BeforeTargets="PrepareForBuild;ComputeFilesToPublish" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Error Condition="!Exists('$(AppDevReleaseTools)/Get-FFmpeg.ps1')"
+           Text="Check out giovanni-palmiotto/giovanni-palmiotto beside this repository or set APPDEV_RELEASE_TOOLS to its release-tools directory." />
+    <Error Condition="'$(RuntimeIdentifier)' != '' And '$(RuntimeIdentifier)' != 'win-x64'"
+           Text="The FFmpeg release manifest supports win-x64 packages." />
+    <Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(AppDevReleaseTools)/Get-FFmpeg.ps1&quot; -Destination &quot;$(_FFmpegStage)&quot; $(_FFmpegProbeOnly)" />
+  </Target>
+</Project>

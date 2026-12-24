@@ -122,7 +122,12 @@ try {
                 Test-BundledFFmpeg $stage
             }
             'InkTrace' {
-                & ./build/Publish.ps1 -OutputDirectory $stage
+                # Older InkTrace tags also pull the latest shared release tools.
+                $publishScript = './build/Publish-InkTrace.ps1'
+                if (!(Test-Path -LiteralPath $publishScript -PathType Leaf)) {
+                    $publishScript = './build/Publish.ps1'
+                }
+                & $publishScript -OutputDirectory $stage
                 Test-BundledFFmpeg $stage
             }
             'RightlyNamedAI' { Publish-Dotnet $app $stage }
